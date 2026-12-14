@@ -1,0 +1,136 @@
+# Full ride flow for the VS Code REST Client extension (humao.rest-client).
+# Send the requests top to bottom: later ones read ids and tokens from earlier named responses.
+# The test users already exist (ids 6/7/8, driver already onboarded), so on a fresh session
+# skip the sign-up, SQL and onboarding steps and start at "Log in".
+
+@host = http://localhost:8080
+@password = secret123
+
+### 1. Sign up the rider
+POST {{host}}/auth/signUp
+Content-Type: application/json
+
+{ "name": "Rider", "email": "rider@test.com", "password": "{{password}}" }
+
+### 2. Sign up the driver-to-be
+# @name driverSignup
+POST {{host}}/auth/signUp
+Content-Type: application/json
+
+{ "name": "Driver", "email": "driver@test.com", "password": "{{password}}" }
+
+### 3. Sign up the admin
+# @name adminSignup
+POST {{host}}/auth/signUp
+Content-Type: application/json
+
+{ "name": "Admin", "email": "admin@test.com", "password": "{{password}}" }
+
+# 4. Make the admin an ADMIN, in Postgres (DBeaver):
+#    INSERT INTO user_role (user_id, role) VALUES (<admin user id>, 'ADMIN');
+
+### 5. Log in as the admin
+# @name adminLogin
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{ "email": "admin@test.com", "password": "{{password}}" }
+
+### 6. Onboard the driver (needs an ADMIN token, although it is under /auth)
+# Fresh session without step 2? Replace the id with 7.
+POST {{host}}/auth/onBoardNewDriver/{{driverSignup.response.body.data.id}}
+Authorization: Bearer {{adminLogin.response.body.data.accessToken}}
+Content-Type: application/json
+
+{ "vehicleId": "KA01AB1234" }
+
+### ===================== Log in (start here on a fresh session) =====================
+
+### 7. Log in as the rider
+# @name riderLogin
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{ "email": "rider@test.com", "password": "{{password}}" }
+
+### 8. Log in as the driver (after onboarding, so the token includes DRIVER)
+# @name driverLogin
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{ "email": "driver@test.com", "password": "{{password}}" }
+
+@riderToken = {{riderLogin.response.body.data.accessToken}}
+@driverToken = {{driverLogin.response.body.data.accessToken}}
+
+### ===================== One ride (change paymentMethod to WALLET for the second run) =====================
+
+### 9. Rider requests a ride (coordinates are [longitude, latitude])
+# @name rideRequest
+POST {{host}}/rider/requestRide
+Authorization: Bearer {{riderToken}}
+Content-Type: application/json
+
+{
+  "pickUpLocation":  { "type": "Point", "coordinates": [77.5946, 12.9716] },
+  "dropOffLocation": { "type": "Point", "coordinates": [77.6412, 12.9784] },
+  "paymentMethod": "CASH"
+}
+
+### 10. Driver accepts it (takes the RIDE REQUEST id)
+# @name acceptedRide
+POST {{host}}/drivers/acceptRide/{{rideRequest.response.body.data.id}}
+Authorization: Bearer {{driverToken}}
+
+@rideId = {{acceptedRide.response.body.data.id}}
+
+### 11. Driver starts the ride with the rider's OTP (takes the RIDE id from here on)
+POST {{host}}/drivers/startRide/{{rideId}}
+Authorization: Bearer {{driverToken}}
+Content-Type: application/json
+
+{ "otp": "{{acceptedRide.response.body.data.otp}}" }
+
+### 12. Driver ends the ride
+POST {{host}}/drivers/endRide/{{rideId}}
+Authorization: Bearer {{driverToken}}
+
+### 13. Rider rates the driver
+POST {{host}}/rider/rateDriver
+Authorization: Bearer {{riderToken}}
+Content-Type: application/json
+
+{ "rideId": {{rideId}}, "rating": 5 }
+
+### 14. Driver rates the rider
+POST {{host}}/drivers/rateRider
+Authorization: Bearer {{driverToken}}
+Content-Type: application/json
+
+{ "rideId": {{rideId}}, "rating": 5 }
+
+### ===================== Extras =====================
+
+### Driver cancels a CONFIRMED ride (instead of 11)
+POST {{host}}/drivers/cancelRide/{{rideId}}
+Authorization: Bearer {{driverToken}}
+
+### Rider cancels a CONFIRMED ride
+POST {{host}}/rider/cancelRide/{{rideId}}
+Authorization: Bearer {{riderToken}}
+
+### Rider profile
+GET {{host}}/rider/getMyProfile
+Authorization: Bearer {{riderToken}}
+
+### Rider rides, newest first
+GET {{host}}/rider/getMyRides?pageOffset=0&pageSize=5
+Authorization: Bearer {{riderToken}}
+
+### Driver profile
+GET {{host}}/drivers/getMyProfile
+Authorization: Bearer {{driverToken}}
+
+### Driver rides, newest first
+GET {{host}}/drivers/getMyRides?pageOffset=0&pageSize=5
+Authorization: Bearer {{driverToken}}

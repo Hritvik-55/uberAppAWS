@@ -16,6 +16,8 @@ import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 
+import java.util.Objects;
+
 @Service
 @RequiredArgsConstructor
 public class RatingServiceImpl implements RatingService{
@@ -33,7 +35,8 @@ public class RatingServiceImpl implements RatingService{
         ratingObj.setDriverRating(rating);
         ratingRepo.save(ratingObj);
         Double newRating = ratingRepo.findByDriver(driver)
-                .stream().mapToDouble(Rating::getDriverRating).average().orElse(0.0);
+                .stream().map(Rating::getDriverRating).filter(Objects::nonNull)
+                .mapToDouble(Integer::doubleValue).average().orElse(0.0);
         driver.setRating(newRating);
         Driver saved = driverRepository.save(driver);
         return mapper.map(saved, DriverDTO.class);
@@ -50,7 +53,8 @@ public class RatingServiceImpl implements RatingService{
         ratingObj.setRiderRating(rating);
         ratingRepo.save(ratingObj);
         Double newRating = ratingRepo.findByRider(rider)
-                .stream().mapToDouble(Rating::getRiderRating).average().orElse(0.0);
+                .stream().map(Rating::getRiderRating).filter(Objects::nonNull)
+                .mapToDouble(Integer::doubleValue).average().orElse(0.0);
         rider.setRating(newRating);
         Rider savedRider = riderRepository.save(rider);
         return mapper.map(savedRider, RiderDTO.class);

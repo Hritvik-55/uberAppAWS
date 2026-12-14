@@ -78,8 +78,7 @@ public class WalletServiceImpl implements WalletService {
                 .amount(amount)
                 .build();
 
-//        walletTransactionService.createNewWalletTransaction(walletTransaction);
-        wallet.getWalletTransaction().add(walletTransaction);
+        walletTransactionService.createNewWalletTransaction(walletTransaction);
 
         return walletRepository.save(wallet);
     }

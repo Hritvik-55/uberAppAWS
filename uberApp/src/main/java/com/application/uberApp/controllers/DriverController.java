@@ -17,16 +17,16 @@ import org.springframework.web.bind.annotation.*;
 public class DriverController {
     private final DriverService driverService;
     @PostMapping("/acceptRide/{rideRequestId}")
-    private ResponseEntity<RideDTO> acceptRide(@PathVariable Long rideRequestId){
+    public ResponseEntity<RideDTO> acceptRide(@PathVariable Long rideRequestId){
         return ResponseEntity.ok(driverService.acceptRide(rideRequestId));
     }
     @PostMapping("/startRide/{rideRequestId}")
-    private ResponseEntity<RideDTO> startRide(@PathVariable Long rideRequestId, @RequestBody RideStartDTO rideStartDTO){
+    public ResponseEntity<RideDTO> startRide(@PathVariable Long rideRequestId, @RequestBody RideStartDTO rideStartDTO){
         return ResponseEntity.ok(driverService.startRide(rideRequestId,rideStartDTO.getOtp()));
     }
     @PostMapping("/endRide/{rideRequestId}")
-    private ResponseEntity<RideDTO> endRide(@PathVariable Long rideId){
-        return ResponseEntity.ok(driverService.endRide(rideId));
+    public ResponseEntity<RideDTO> endRide(@PathVariable Long rideRequestId){
+        return ResponseEntity.ok(driverService.endRide(rideRequestId));
     }
 
     @PostMapping("/cancelRide/{rideId}")
