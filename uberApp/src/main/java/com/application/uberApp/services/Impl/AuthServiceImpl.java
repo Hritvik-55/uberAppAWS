@@ -93,6 +93,6 @@ public class AuthServiceImpl implements AuthService {
         Long userId = jwtService.getUserIdFromToken(token);
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found with Id: " + userId));
-        return jwtService.generateRefreshToken(user);
+        return jwtService.generateToken(user);
     }
 }

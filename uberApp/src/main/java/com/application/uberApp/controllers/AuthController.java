@@ -38,15 +38,17 @@ public class AuthController {
     public ResponseEntity<LoginResponseDTO> login(@RequestBody LoginRequestDTO loginRequestDTO,
                                                   HttpServletResponse response, HttpServletRequest request){
         String[] tokens = authService.login(loginRequestDTO.getEmail(),loginRequestDTO.getPassword());
-        Cookie cookie=new Cookie("token",tokens[1]);
-        cookie.setHttpOnly(false);
+        Cookie cookie=new Cookie("refreshToken",tokens[1]);
+        cookie.setHttpOnly(true);
         response.addCookie(cookie);
         return ResponseEntity.ok(new LoginResponseDTO(tokens[0]));
     }
 
     @PostMapping("/refresh")
     public ResponseEntity<LoginResponseDTO> refresh(HttpServletRequest request){
-        String token = Arrays.stream(request.getCookies())
+        Cookie[] cookies = request.getCookies();
+        if(cookies==null) throw new AuthenticationServiceException("Refresh token not found inside the cookies");
+        String token = Arrays.stream(cookies)
                 .filter(cookie -> "refreshToken".equals(cookie.getName()))
                 .findFirst()
                 .map(Cookie::getValue)
