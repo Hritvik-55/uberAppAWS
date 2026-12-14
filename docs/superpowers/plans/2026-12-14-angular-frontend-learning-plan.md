@@ -173,12 +173,12 @@ uber-angular/
 
 **Concepts to teach:** what the Angular CLI generates; `main.ts` → `bootstrapApplication` → `app.config.ts`; what a standalone component is (decorator, `selector`, `imports`, template, styles); interpolation `{{ }}`, property binding `[x]`, event binding `(x)`; `signal()`, `computed()`, reading a signal by calling it in a template; **zoneless change detection** (why signals are how Angular knows what to re-render); the **Angular DevTools** browser extension.
 
-- [ ] Install Node LTS and the CLI: `npm i -g @angular/cli@latest`. From `e:\uberApp`, run `ng new uber-angular --style=scss --skip-git` (`e:\uberApp` is already a git repo). Don't turn on SSR. Accept zoneless if asked.
+- [x] Install Node LTS and the CLI: `npm i -g @angular/cli@latest`. From `e:\uberApp`, run `ng new uber-angular --style=scss --skip-git` (`e:\uberApp` is already a git repo). Don't turn on SSR. Accept zoneless if asked.
 - [ ] Install the Angular DevTools browser extension.
-- [ ] `cd uber-angular && ng add @angular/material`: pick any palette for now (the brand palette comes in Phase 5) and turn on typography.
+- [x] `cd uber-angular && ng add @angular/material`: pick any palette for now (the brand palette comes in Phase 5) and turn on typography.
 - [ ] In `src/styles.scss`, load the chosen font (link in `index.html`) and add a global `@media (prefers-reduced-motion: reduce)` rule that shortens all transitions and animations.
-- [ ] Create `proxy.conf.json` mapping `/api` to `http://localhost:8080` with `"secure": false` and `"pathRewrite": { "^/api": "" }`. Register it under `serve.options.proxyConfig` in `angular.json`.
-- [ ] Warm-up exercise: in the root `App` component, add a counter using `signal(0)`, a `computed` that doubles it, and a Material button (`mat-flat-button`) that increments it. Inspect the signals in Angular DevTools. Delete the counter at the end of the phase.
+- [x] Create `proxy.conf.json` mapping `/api` to `http://localhost:8080` with `"secure": false` and `"pathRewrite": { "^/api": "" }`. Register it under `serve.options.proxyConfig` in `angular.json`.
+- [x] Warm-up exercise: in the root `App` component, add a counter using `signal(0)`, a `computed` that doubles it, and a Material button (`mat-flat-button`) that increments it. Inspect the signals in Angular DevTools. Delete the counter at the end of the phase.
 
 **Done when:** `ng serve` shows the Material button working. With the backend running, opening `http://localhost:4200/api/auth/login` in the browser gets a JSON response from Spring (an error is fine), which proves the proxy works.
 
