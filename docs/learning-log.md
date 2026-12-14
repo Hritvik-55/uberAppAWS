@@ -2,22 +2,36 @@
 
 ## 2026-12-14: Session 1
 
-- **Phase / step:** Phases 0 and 1 done. Phase 2 started: concepts taught, tasks handed over.
-- **Environment:** Node 22.23.5, Angular CLI on PATH, JDK 22 in `~/.jdks`, PostgreSQL 16 running on 5432, PostGIS files installed. Backend env vars are not set in the shell (IntelliJ `workspace.xml` mentions them).
-- **Solid:** -
-- **Shaky:** Spring proxies (knew the role check is skipped, not that the proxy has no injected fields); 401 vs 403 in this backend (gave definitions only, not the three cases); JPA `mappedBy` without cascade (knew "not saved", not why).
-- **Done:** backend runs, Swagger unlocked.
-- **Done:** test users rider/driver/admin@test.com (ids 6/7/8, password secret123), driver id 1. Bug 1 fixed by learner (controller methods public). Full CASH + WALLET ride passes (rides 1, 2); ratings save.
-- **Done (by tutor, on request):** Bug 6 fix (save DEBIT via walletTransactionService), Bug 4 fix (filter null ratings), full `docs/ride.http`. Compiles; not yet verified on a restarted backend.
-- **Verified:** after restart, CASH ride writes DEBIT 18.62 (driver), WALLET ride writes DEBIT 62.06 (rider) + CREDIT 43.44 (driver); rating ride 4 with ride 3 unrated works; averages correct (driver 4.75, rider 4.50). Phase 0 Done-when met.
-- **Environment note:** global CLI is 20.2.2 (latest 22.3.1). A global npm package `node@22.10.0` breaks `node`/`ng` in Git Bash; PowerShell works.
-- **Phase 1 check 1:** Angular 22.3 app + Material OK, builds. Missing: proxy.conf.json, font (still Roboto), empty reduced-motion rule. Counter: handleClick only reads the computed; computed is +1 not ×2; button has no label, no MatButtonModule; values not shown.
-- **Shaky:** signal vs computed (tried to change state by reading a computed).
-- **Phase 1 check 2:** Material button, ×2 computed and template display fixed; build clean. handleClick still only reads the computed (second hint given: docs + partial snippet). Font, reduced motion, proxy still not started.
-- **Deferred by learner:** font (Phase 1) and global reduced-motion rule (Phase 1). Must be done before Phase 3 "UI and motion" (reduced motion) and Phase 5 theming (font).
-- **Phase 1 check 3:** proxy.conf.json created (first as .js, explained why that fails). angular.json points at `proxy.config.json` (typo), so ng serve is not running. Counter still `signal(1)` + `c * 2`.
-- **Phase 1 check 4:** proxy verified (GET /api/auth/login through 4200 returns Spring JSON). Counter still `signal(1)` + `c * 2`.
-- **Phase 1 check 5:** counter correct (signal(0), update +1, computed ×2). Questions not answered yet.
-- **Phase 1 answers:** signal vs computed OK. Proxy: knew the mechanism, not why (same origin; /api avoids clash with app routes on reload). Zoneless: knew set/update, not that signals notify Angular which views to re-render.
-- **Phase 1 done** (font + reduced motion deferred, DevTools install unconfirmed).
-- **Next step:** Phase 2 tasks: models.ts, apiInterceptor, register it, temporary test calls.
+**Reached:** Phases 0 and 1 done. Phase 2 in progress: concepts taught, `core/models.ts` written (by the tutor, on request), interceptor not started.
+
+**Pick up here (Phase 2):**
+1. `ng g interceptor core/api` → write `apiInterceptor`: `map` unwraps `body.data` on an `HttpResponse` (check `'data' in body`), `catchError` turns an `HttpErrorResponse` into `new Error(error.error?.apiError?.message ?? 'Something went wrong')`.
+2. Register it in `app.config.ts`: `provideHttpClient(withInterceptors([apiInterceptor]))`.
+3. Temporary test calls in `App`: sign up a new email (plain `UserDTO` logged), same email again ("User already exists…"), `GET /api/rider/getMyProfile` without a token ("Something went wrong").
+4. Phase 2 check-your-understanding questions, delete test calls, commit.
+
+**How to start a session:**
+- Backend: run from IntelliJ (local run config; env vars live there). Check `http://localhost:8080/swagger-ui/index.html`.
+- Frontend: in **PowerShell**, `cd uber-angular; ng serve` → `http://localhost:4200`. (`ng`/`node` are broken in Git Bash by a global npm package `node@22.10.0`; `npm uninstall -g node` fixes that.)
+- Acting as the "other side": `docs/ride.http` (VS Code REST Client). Test users `rider@test.com`, `driver@test.com`, `admin@test.com`, password `secret123` (user ids 6/7/8; driver id 1). Start at step 7 "Log in".
+
+**Commits:** `b87674c` refresh-token fix, `9f06cdb` remove Next.js frontend, `41bcec7` phase 0, `a4d76c0` phase 1.
+
+**What happened:**
+- Phase 0: backend running, Swagger unlocked. Learner fixed Bug 1 (private `@Secured` controller methods → public). Tutor fixed Bug 6 (DEBIT wallet transactions never saved) and Bug 4 (null ratings in averages) and wrote `docs/ride.http`, on request. Full CASH + WALLET ride verified, including DEBIT rows and rating with an unrated ride pending.
+- Phase 1: Angular 22.3 + Material 22.3 app in `uber-angular/`, dev proxy `/api` → 8080 verified, signal/computed counter done and removed.
+- Backend quirks noticed: WALLET payment lets the rider balance go negative (no balance check); a GET to a POST-only endpoint returns 500 instead of 405. Neither blocks anything.
+
+**Deferred by the learner (remind them):**
+- Global `prefers-reduced-motion` rule in `styles.scss`: needed before Phase 3 "UI and motion".
+- Brand font (index.html link + `typography:` in `mat.theme`): do with Phase 5 theming.
+- Angular DevTools extension: install not confirmed.
+
+**Solid:** writing a signal with `update`; `signal` vs `computed` (after correction).
+
+**Shaky (revisit when they come up):**
+- Spring proxies: knew `private` skips the role check, not that the proxy's own fields are null.
+- 401 vs 403 in *this* backend: no token → 403 empty body; expired token → 401 (refresh only on this); wrong role → 403 with apiError. Matters in Phases 2 and 4.
+- JPA `mappedBy` without cascade: knew "not saved", not why.
+- Proxy *why*: same origin so no CORS; `/api` keeps app routes like `/rider` from going to Spring on reload.
+- Zoneless *why*: signals notify Angular which views to re-render; plain fields notify nobody. Matters in Phase 2 (`subscribe` results must go into a signal).
