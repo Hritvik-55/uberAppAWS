@@ -81,7 +81,7 @@ Paths below are backend paths; the frontend calls them with the `/api` prefix (e
 | Public routes are `/auth/**`. Everything else needs `Authorization: Bearer <accessToken>`. **But** the backend's JWT filter validates any Bearer header it receives, even on public routes, so an *expired* token sent to `/auth/refresh` gets a 401. `/auth/onBoardNewDriver` is under `/auth` yet requires an ADMIN token. | Attach the token to every request **except** `/api/auth/login`, `/api/auth/signUp` and `/api/auth/refresh` (Phase 3). |
 | `POST /auth/login` returns `{ accessToken }` in the body and sets an **HttpOnly** cookie `refreshToken` (through the proxy its path becomes `/api/auth`). The access token expires after **10 minutes**. | Keep the access token in a signal and in `localStorage`. On a 401, call `POST /api/auth/refresh` (the cookie is sent automatically, same-origin), then retry (Phase 4). |
 | Logging in with an unknown email returns a 401 whose message is an internal Spring error ("UserDetailsService returned null…"). | For any 401 from login, show "Invalid email or password" instead of the backend message. |
-| The JWT payload has `sub` (user id), `email`, and `roles`, which is a **string** like `"[RIDER, DRIVER]"`, not an array. The payload is **base64url**-encoded. | Decode the middle segment: replace `-`→`+` and `_`→`/`, then `atob`, then `JSON.parse`. Check `roles.includes('DRIVER')`. No JWT library needed. |
+| The JWT payload has `sub` (user id), `email`, and `roles`, an array like `["RIDER","DRIVER"]` (changed 2026-12-15: `JwtService` no longer calls `.toString()`; tokens issued earlier still have the old string form). The payload is **base64url**-encoded. | Decode the middle segment: replace `-`→`+` and `_`→`/`, then `atob`, then `JSON.parse`. Check `roles.includes('DRIVER')`. No JWT library needed. |
 | `POST /auth/signUp` always creates a **RIDER**. Becoming a driver needs `POST /auth/onBoardNewDriver/{userId}` by an **ADMIN**. Driver accounts keep the RIDER role too. | Phase 0 sets up an admin and a driver. |
 | `data.sql` is **never loaded** into Postgres (`spring.sql.init.mode=always` isn't set), and its passwords aren't BCrypt anyway. | Create every user through sign-up. |
 | A location is `{ "coordinates": [longitude, latitude], "type": "Point" }`. **Longitude comes first.** | Define `PointDTO`. Swapping lat/lng is the most likely bug here: the fare ends up wrong or OSRM errors. |
@@ -202,16 +202,16 @@ uber-angular/
 
 **Concepts:** services and `providedIn: 'root'`; `inject()`; reactive forms (`FormBuilder.nonNullable`, `Validators`, `formControlName`); Material form fields (`mat-form-field`, `mat-error`); `Router.navigate`; `MatSnackBar` for errors; a first unit test with `provideHttpClientTesting` + `HttpTestingController`.
 
-- [ ] `core/auth-service.ts`: `AuthService` with:
+- [x] `core/auth-service.ts`: `AuthService` with:
   - `token = signal<string | null>(localStorage.getItem('accessToken'))`
-  - `user = computed(() => decodeJwt(this.token()))` → `{ id: number; email: string; roles: string } | null`, where `decodeJwt` does the base64url handling from the facts table
+  - `user = computed(() => decodeJwt(this.token()))` → `{ id: number; email: string; roles: Role[] } | null`, where `decodeJwt` does the base64url handling from the facts table
   - `isLoggedIn = computed(() => !!this.user())`
   - `hasRole(role: 'RIDER' | 'DRIVER' | 'ADMIN'): boolean`
   - `signup(dto: { name: string; email: string; password: string }): Observable<UserDTO>`
   - `login(email: string, password: string): Observable<void>`, which stores the token through `setToken`
   - `logout(): void`
   - `setToken(token: string | null): void`, which keeps the signal and `localStorage` in sync. Phase 4 uses it too.
-- [ ] `core/auth-interceptor.ts`: `authInterceptor`, which adds `Authorization: Bearer <token>` when a token exists, **except** for `/api/auth/login`, `/api/auth/signUp` and `/api/auth/refresh`. Ask the learner to explain why (see the facts table).
+- [x] `core/auth-interceptor.ts`: `authInterceptor`, which adds `Authorization: Bearer <token>` when a token exists, **except** for `/api/auth/login`, `/api/auth/signUp` and `/api/auth/refresh`. Ask the learner to explain why (see the facts table).
 - [ ] `auth/signup` and `auth/login` components:
   - Reactive forms with validation: name required, valid email, password at least 6 characters.
   - Disable the submit button while the request runs.

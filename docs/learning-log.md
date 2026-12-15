@@ -2,14 +2,24 @@
 
 ## Pick up here
 
-**Where we are:** Phases 0–2 done. Phase 3 (auth) started: concepts taught, tasks handed over, no code yet.
+**Where we are:** Phases 0–2 done. Phase 3 (nothing committed yet):
+- Step A done: `Auth` service in `core/service/auth.ts` (class is `Auth`, method `signUp`), `authInterceptor` in `core/service/interceptor/auth-interceptor.ts`, `SignUpDTO` added to models. Backend `JwtService` now emits `roles` as a JSON array (learner's change; commit with Phase 3).
+- Step B, Login done and working: `auth/login` with a reactive form, `mat-error`s, `saving` signal, snackbar with Close + 4s, role-based navigate. A real login as `driver@test.com` saved `accessToken` and navigated to `/driver` (NG04002 is expected: placeholder page skipped).
+- Routes: `login`, `signup` (still a redirect to `login`), `''` → `login`. `app.html` has `<router-outlet>`.
+- `auth/signup` component generated but empty.
 
-**Open the next session with the recall quiz** (3 questions on the previous session, answered from memory):
-1. In the interceptor, what's inside `event`, `event.body` and `event.body.data`?
-2. Who decides whether `map` or `catchError` runs, and how?
-3. Why `err.error?.apiError?.message ?? '…'` and not `err.message`?
+**Open the next session with the recall quiz** (answered from memory):
+1. `[disabled]="login()"` vs `(ngSubmit)="login()"`: what's the difference, and what went wrong with the first?
+2. Why must `hasRole('DRIVER')` be checked inside `next` and not right after calling `auth.login(...)`?
+3. Why does `localStorage` on `localhost:4200` contain keys from other projects?
 
-**Next steps (Phase 3):** `AuthService` (token signal + localStorage, `decodeJwt`, `user`/`isLoggedIn` computed, `hasRole`, `signup`, `login`, `logout`, `setToken`) → `authInterceptor` → `Login` and `Signup` components → `AuthService.login` unit test. Before the "UI and motion" step: write the deferred global reduced-motion rule.
+**Next steps (Phase 3):**
+1. Signup component: `name`/`email`/`password` with `mat-error`s; `auth.signUp(form.getRawValue())`; `next` → snackbar "Account created" + navigate `/login`; `error` → reset `saving` + snackbar. Point the `signup` route at it. `routerLink` links between Login and Signup (import `RouterLink`). Test duplicate email shows the backend's "already exists" message.
+2. Puzzle still open: a wrong password shows "Bad credentials" (backend 401 body), but the plan wants "Invalid email or password". The component only gets a plain `Error`, so it can't see the 401. Learner to propose where to fix it.
+3. Small tidy-up offered: `const { email, password } = this.form.getRawValue();` in Login.
+4. Step C: `Auth.login` unit test with `HttpTestingController`.
+5. Signal Forms comparison (if stable), then step D UI and motion. Before UI and motion: write the deferred global reduced-motion rule.
+6. Commit Phase 3 (include the backend `JwtService` change).
 
 **How to start a session:**
 - Backend: run from IntelliJ (local run config; env vars live there). Check `http://localhost:8080/swagger-ui/index.html`.
@@ -20,6 +30,7 @@
 - Global `prefers-reduced-motion` rule in `styles.scss`: needed before Phase 3 "UI and motion".
 - Brand font (index.html link + `typography:` in `mat.theme`): do with Phase 5 theming.
 - Angular DevTools extension: install not confirmed.
+- `/rider` and `/driver` placeholder page (Phase 3 step B): skipped. Login navigates there and logs NG04002 until Phase 5 adds the real pages. "Reload keeps you logged in" can't be seen until then.
 
 **Learning habits agreed:** the learner keeps their own notes in `docs/notes.md`, written from memory; the tutor opens each session with the recall quiz above and rewrites it at the end of each session.
 
@@ -48,4 +59,8 @@
 - Phase 2: the interceptor was explained from scratch (the learner was lost), with the `map` half given and the `catchError` half written by the learner. First attempt: missing comma between operators, `err.message` instead of `err.error?.apiError?.message`, not registered. Fixed. Verified in the browser: plain `UserDTO` on success, "Something went wrong" on the bare 403. The duplicate-email message wasn't pasted, but the same path is covered by the 403 case.
 - Answers: subscribe/cold good; "why an interceptor" and "err.message vs err.error" partial (see Shaky).
 - Tutor removed the test code and the stale CLI "should render title" test (the welcome page was removed in Phase 1); `ng test` green (2 tests).
-- Phase 3 started.
+- Phase 3 step A: learner wrote `Auth` and `authInterceptor` with hints. Mistakes on the way: decode steps out of order and missing `_`→`/`; `payload.id` instead of `sub` (taught DTO vs JWT claims, why `sub` is 3 letters); `Number` vs `number` in types; `return` inside a ternary (expression vs statement); `setToken` checked the old signal instead of the parameter and only set the signal in one branch; auto-imported `email` from `@angular/forms/signals` silently filled `{ email, password }`; `tap` read the token without saving it. Learner changed the backend to emit `roles` as an array. Tutor missed `SignupDTO` in models; learner added it. Verified: build + tests green, token has `roles: [RIDER, DRIVER]`, Bearer gives 200 and no header gives 403.
+- Asked "why not subscribe in the service": explained services return Observables and components subscribe.
+- Phase 3 step B (Login): route config crashed the router (`redirectTo` + `component` on one route; `''` redirect without `pathMatch: 'full'`); validators not in an array (2nd one landed in the async slot); `formControlName` without a `<form [formGroup]>` parent; `hasError('minLength')` instead of `'minlength'`; `[disabled]="login()"` (an action inside a property binding, so it would run on every render); `hasRole` before the request finished. All fixed. Asked whether `next` takes an argument and whether `tap` is needed in the component: explained `Observable<void>` gives `() =>`, and `tap` already ran in the service. Real login worked: token saved with an array `roles`, 10-minute `exp` (Phase 4 refresh). Learner skipped the `/rider` and `/driver` placeholder page.
+- Step A check questions (why `authInterceptor` works before `next` and `apiInterceptor` after; why no token to `/auth/refresh`) were asked but not answered. Ask again before the Phase 3 commit.
+- Session ended before Signup.

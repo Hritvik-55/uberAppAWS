@@ -89,3 +89,9 @@ export interface RatingDTO {
 export interface LoginResponseDTO {
   accessToken: string;
 }
+
+export interface SignUpDTO {
+  name: string,
+  password: string,
+  email: string
+}
