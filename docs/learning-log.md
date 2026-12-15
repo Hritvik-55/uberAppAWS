@@ -1,37 +1,51 @@
 # Learning log
 
-## 2026-12-14: Session 1
+## Pick up here
 
-**Reached:** Phases 0 and 1 done. Phase 2 in progress: concepts taught, `core/models.ts` written (by the tutor, on request), interceptor not started.
+**Where we are:** Phases 0–2 done. Phase 3 (auth) started: concepts taught, tasks handed over, no code yet.
 
-**Pick up here (Phase 2):**
-1. `ng g interceptor core/api` → write `apiInterceptor`: `map` unwraps `body.data` on an `HttpResponse` (check `'data' in body`), `catchError` turns an `HttpErrorResponse` into `new Error(error.error?.apiError?.message ?? 'Something went wrong')`.
-2. Register it in `app.config.ts`: `provideHttpClient(withInterceptors([apiInterceptor]))`.
-3. Temporary test calls in `App`: sign up a new email (plain `UserDTO` logged), same email again ("User already exists…"), `GET /api/rider/getMyProfile` without a token ("Something went wrong").
-4. Phase 2 check-your-understanding questions, delete test calls, commit.
+**Open the next session with the recall quiz** (3 questions on the previous session, answered from memory):
+1. In the interceptor, what's inside `event`, `event.body` and `event.body.data`?
+2. Who decides whether `map` or `catchError` runs, and how?
+3. Why `err.error?.apiError?.message ?? '…'` and not `err.message`?
+
+**Next steps (Phase 3):** `AuthService` (token signal + localStorage, `decodeJwt`, `user`/`isLoggedIn` computed, `hasRole`, `signup`, `login`, `logout`, `setToken`) → `authInterceptor` → `Login` and `Signup` components → `AuthService.login` unit test. Before the "UI and motion" step: write the deferred global reduced-motion rule.
 
 **How to start a session:**
 - Backend: run from IntelliJ (local run config; env vars live there). Check `http://localhost:8080/swagger-ui/index.html`.
-- Frontend: in **PowerShell**, `cd uber-angular; ng serve` → `http://localhost:4200`. (`ng`/`node` are broken in Git Bash by a global npm package `node@22.10.0`; `npm uninstall -g node` fixes that.)
-- Acting as the "other side": `docs/ride.http` (VS Code REST Client). Test users `rider@test.com`, `driver@test.com`, `admin@test.com`, password `secret123` (user ids 6/7/8; driver id 1). Start at step 7 "Log in".
-
-**Commits:** `b87674c` refresh-token fix, `9f06cdb` remove Next.js frontend, `41bcec7` phase 0, `a4d76c0` phase 1.
-
-**What happened:**
-- Phase 0: backend running, Swagger unlocked. Learner fixed Bug 1 (private `@Secured` controller methods → public). Tutor fixed Bug 6 (DEBIT wallet transactions never saved) and Bug 4 (null ratings in averages) and wrote `docs/ride.http`, on request. Full CASH + WALLET ride verified, including DEBIT rows and rating with an unrated ride pending.
-- Phase 1: Angular 22.3 + Material 22.3 app in `uber-angular/`, dev proxy `/api` → 8080 verified, signal/computed counter done and removed.
-- Backend quirks noticed: WALLET payment lets the rider balance go negative (no balance check); a GET to a POST-only endpoint returns 500 instead of 405. Neither blocks anything.
+- Frontend: in **PowerShell**, `cd uber-angular; ng serve` → `http://localhost:4200`. Tests: `ng test --watch=false` (Vitest). (`ng`/`node` are broken in Git Bash by a global npm package `node@22.10.0`; `npm uninstall -g node` fixes that.)
+- Acting as the "other side": `docs/ride.http` (VS Code REST Client). Test users `rider@test.com`, `driver@test.com`, `admin@test.com`, password `secret123` (user ids 6/7/8; driver id 1). Start at step 7 "Log in". Extra riders from Phase 2 tests: `test1@test.com` (id 9), `test4@test.com` (id 10), password `secret123`.
 
 **Deferred by the learner (remind them):**
 - Global `prefers-reduced-motion` rule in `styles.scss`: needed before Phase 3 "UI and motion".
 - Brand font (index.html link + `typography:` in `mat.theme`): do with Phase 5 theming.
 - Angular DevTools extension: install not confirmed.
 
-**Solid:** writing a signal with `update`; `signal` vs `computed` (after correction).
+**Learning habits agreed:** the learner keeps their own notes in `docs/notes.md`, written from memory; the tutor opens each session with the recall quiz above and rewrites it at the end of each session.
+
+**Solid:** writing a signal with `update`; `signal` vs `computed` (after correction); cold Observables (`subscribe` sends the request, each subscribe sends a new one).
 
 **Shaky (revisit when they come up):**
-- Spring proxies: knew `private` skips the role check, not that the proxy's own fields are null.
-- 401 vs 403 in *this* backend: no token → 403 empty body; expired token → 401 (refresh only on this); wrong role → 403 with apiError. Matters in Phases 2 and 4.
-- JPA `mappedBy` without cascade: knew "not saved", not why.
+- 401 vs 403 in *this* backend: no token → 403 empty body; expired token → 401 (refresh only on this); wrong role → 403 with apiError. Matters in Phase 4.
+- Why unwrap in the interceptor: "write once, every service gets plain DTOs", not just "requests pass through it".
+- `err.message` (Angular's generic text) vs `err.error` (Spring's body).
 - Proxy *why*: same origin so no CORS; `/api` keeps app routes like `/rider` from going to Spring on reload.
-- Zoneless *why*: signals notify Angular which views to re-render; plain fields notify nobody. Matters in Phase 2 (`subscribe` results must go into a signal).
+- Zoneless *why*: signals notify Angular which views to re-render; plain fields notify nobody. Matters in Phase 3 (`subscribe` results must go into a signal).
+- Spring proxies: knew `private` skips the role check, not that the proxy's own fields are null.
+- JPA `mappedBy` without cascade: knew "not saved", not why.
+
+**Commits:** `b87674c` refresh-token fix, `9f06cdb` remove Next.js frontend, `41bcec7` phase 0, `a4d76c0` phase 1, `08cd0ae` phase 2 models, then the phase 2 commit.
+
+---
+
+## 2026-12-14: Session 1
+- Phase 0: backend running, Swagger unlocked. Learner fixed Bug 1 (private `@Secured` controller methods → public; first attempt made `cancelRide` private too). Tutor fixed Bug 6 (DEBIT wallet transactions never saved) and Bug 4 (null ratings in averages) and wrote `docs/ride.http`, on request. Full CASH + WALLET ride verified, including DEBIT rows and rating with an unrated ride pending.
+- Phase 1: Angular 22.3 + Material 22.3 app in `uber-angular/`. Proxy: first saved as `.js` (JSON in a JS file fails), then a `proxy.config.json` typo in angular.json; `/api` → 8080 verified. Counter needed several rounds (tried to change state by reading a `computed`). Font and reduced motion deferred.
+- Phase 2: `core/models.ts` written by the tutor on request (boilerplate; wallet DTOs skipped until Phase 10).
+- Backend quirks noticed: WALLET payment lets the rider balance go negative (no balance check); a GET to a POST-only endpoint returns 500 instead of 405. Neither blocks anything.
+
+## 2026-12-15: Session 2
+- Phase 2: the interceptor was explained from scratch (the learner was lost), with the `map` half given and the `catchError` half written by the learner. First attempt: missing comma between operators, `err.message` instead of `err.error?.apiError?.message`, not registered. Fixed. Verified in the browser: plain `UserDTO` on success, "Something went wrong" on the bare 403. The duplicate-email message wasn't pasted, but the same path is covered by the 403 case.
+- Answers: subscribe/cold good; "why an interceptor" and "err.message vs err.error" partial (see Shaky).
+- Tutor removed the test code and the stale CLI "should render title" test (the welcome page was removed in Phase 1); `ng test` green (2 tests).
+- Phase 3 started.

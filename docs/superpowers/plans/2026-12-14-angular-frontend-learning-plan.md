@@ -189,10 +189,10 @@ uber-angular/
 **Concepts:** TypeScript interfaces and union types; `provideHttpClient(withInterceptors([...]))`; `HttpClient` returns cold Observables; `pipe`, `map`, `catchError`; what an interceptor is (`HttpInterceptorFn`, `req`, `next`).
 
 - [x] `core/models.ts`: interfaces mirroring `uberApp/.../dto/*.java`, namely `UserDTO`, `RiderDTO`, `DriverDTO`, `PointDTO`, `RideRequestDTO`, `RideDTO`, `RatingDTO`, `LoginResponseDTO`, plus `ApiResponse<T>`, `ApiError` (`status: string`), `Page<T>`, and the enum union types. Dates are `string`s. Copy field names exactly (`pickUpLocation` vs `pickupLocation`).
-- [ ] `core/api-interceptor.ts`: `apiInterceptor: HttpInterceptorFn`.
+- [x] `core/api-interceptor.ts`: `apiInterceptor: HttpInterceptorFn`.
   - For JSON responses that have a `data` field, it replaces the body with `body.data`.
   - On an `HttpErrorResponse`, it rethrows an `Error` whose message is `error.error?.apiError?.message ?? 'Something went wrong'`. The body may be empty, e.g. on a 403 without a token.
-- [ ] Register it in `app.config.ts`.
+- [x] Register it in `app.config.ts`.
 
 **Done when:** a temporary call `inject(HttpClient).post<UserDTO>('/api/auth/signUp', {...})` logs a plain `UserDTO`, not the wrapper. Signing up the same email twice logs "User already exists with email …". A temporary `GET /api/rider/getMyProfile` without a token logs "Something went wrong" rather than crashing.
 
