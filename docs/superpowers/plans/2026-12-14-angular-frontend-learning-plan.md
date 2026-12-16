@@ -212,7 +212,7 @@ uber-angular/
   - `logout(): void`
   - `setToken(token: string | null): void`, which keeps the signal and `localStorage` in sync. Phase 4 uses it too.
 - [x] `core/auth-interceptor.ts`: `authInterceptor`, which adds `Authorization: Bearer <token>` when a token exists, **except** for `/api/auth/login`, `/api/auth/signUp` and `/api/auth/refresh`. Ask the learner to explain why (see the facts table).
-- [ ] `auth/signup` and `auth/login` components:
+- [x] `auth/signup` and `auth/login` components:
   - Reactive forms with validation: name required, valid email, password at least 6 characters.
   - Disable the submit button while the request runs.
   - Show backend errors in a snackbar. For a 401 from login, show "Invalid email or password".

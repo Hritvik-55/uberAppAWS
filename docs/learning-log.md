@@ -2,24 +2,14 @@
 
 ## Pick up here
 
-**Where we are:** Phases 0–2 done. Phase 3 (nothing committed yet):
-- Step A done: `Auth` service in `core/service/auth.ts` (class is `Auth`, method `signUp`), `authInterceptor` in `core/service/interceptor/auth-interceptor.ts`, `SignUpDTO` added to models. Backend `JwtService` now emits `roles` as a JSON array (learner's change; commit with Phase 3).
-- Step B, Login done and working: `auth/login` with a reactive form, `mat-error`s, `saving` signal, snackbar with Close + 4s, role-based navigate. A real login as `driver@test.com` saved `accessToken` and navigated to `/driver` (NG04002 is expected: placeholder page skipped).
-- Routes: `login`, `signup` (still a redirect to `login`), `''` → `login`. `app.html` has `<router-outlet>`.
-- `auth/signup` component generated but empty.
+**Where we are:** Phases 0–3 done (Phase 3 functionality only; test, Signal Forms, UI deferred). Auth files: `core/service/auth.ts` (class `Auth`, `signUp`), `core/service/interceptor/auth-interceptor.ts`, `core/api-interceptor.ts` (now throws `HttpError` with `status`). Login and Signup at `auth/login`, `auth/signup`; routes `login`, `signup`, `''` → `login`. No `/rider` or `/driver` page yet (NG04002 after login is expected). Next: Phase 4, silent token refresh.
 
 **Open the next session with the recall quiz** (answered from memory):
-1. `[disabled]="login()"` vs `(ngSubmit)="login()"`: what's the difference, and what went wrong with the first?
-2. Why must `hasRole('DRIVER')` be checked inside `next` and not right after calling `auth.login(...)`?
-3. Why does `localStorage` on `localhost:4200` contain keys from other projects?
+1. Why does `HttpError` carry `err.status` and not `err.error?.apiError?.status`? What's the difference between the two?
+2. What happens to `hasRole` if you check it on the line after `.subscribe(...)` instead of inside `next`?
+3. What does `HttpOnly` protect the refresh token from, and why isn't it CSRF?
 
-**Next steps (Phase 3):**
-1. Signup component: `name`/`email`/`password` with `mat-error`s; `auth.signUp(form.getRawValue())`; `next` → snackbar "Account created" + navigate `/login`; `error` → reset `saving` + snackbar. Point the `signup` route at it. `routerLink` links between Login and Signup (import `RouterLink`). Test duplicate email shows the backend's "already exists" message.
-2. Puzzle still open: a wrong password shows "Bad credentials" (backend 401 body), but the plan wants "Invalid email or password". The component only gets a plain `Error`, so it can't see the 401. Learner to propose where to fix it.
-3. Small tidy-up offered: `const { email, password } = this.form.getRawValue();` in Login.
-4. Step C: `Auth.login` unit test with `HttpTestingController`.
-5. Signal Forms comparison (if stable), then step D UI and motion. Before UI and motion: write the deferred global reduced-motion rule.
-6. Commit Phase 3 (include the backend `JwtService` change).
+**Next steps (Phase 4):** teach `catchError` + `switchMap` retry, the `HttpContextToken` retry flag, and interceptor order (first = outermost, so `authInterceptor` sees the raw 401 before `apiInterceptor`). Extend `authInterceptor`: on a 401 (not from `/api/auth/*`), call `/api/auth/refresh` (the cookie is sent automatically), `setToken` the new token, retry once; if refresh fails, `logout()` and go to `/login`. Tests skipped unless asked. Small leftovers: unused `FormGroup`/`FormsModule` in `signup.ts`; destructuring tidy-up in Login.
 
 **How to start a session:**
 - Backend: run from IntelliJ (local run config; env vars live there). Check `http://localhost:8080/swagger-ui/index.html`.
@@ -30,6 +20,8 @@
 - Global `prefers-reduced-motion` rule in `styles.scss`: needed before Phase 3 "UI and motion".
 - Brand font (index.html link + `typography:` in `mat.theme`): do with Phase 5 theming.
 - Angular DevTools extension: install not confirmed.
+- Testing (from 2026-12-16 the learner wants functionality first): Phase 3 step C `Auth.login` test skipped, along with the test tasks in later phases until they ask. The step C lesson (HttpTestingController, `expectOne`/`flush`, clearing localStorage) was given once.
+- Phase 3 Signal Forms comparison and step D UI and motion: skipped for the same reason. Pick these up in a polish pass, together with the font and the reduced-motion rule.
 - `/rider` and `/driver` placeholder page (Phase 3 step B): skipped. Login navigates there and logs NG04002 until Phase 5 adds the real pages. "Reload keeps you logged in" can't be seen until then.
 
 **Learning habits agreed:** the learner keeps their own notes in `docs/notes.md`, written from memory; the tutor opens each session with the recall quiz above and rewrites it at the end of each session.
@@ -44,8 +36,13 @@
 - Zoneless *why*: signals notify Angular which views to re-render; plain fields notify nobody. Matters in Phase 3 (`subscribe` results must go into a signal).
 - Spring proxies: knew `private` skips the role check, not that the proxy's own fields are null.
 - JPA `mappedBy` without cascade: knew "not saved", not why.
+- Async order (quiz 2026-12-16): didn't see that code after `.subscribe(...)` runs *before* the response arrives, so the token isn't saved yet. Matters for every `subscribe` from now on.
+- `localStorage` scope (quiz 2026-12-16): answered "cached"; it's per origin (protocol + host + port), so apps on the same port share it.
+- HttpOnly cookie (Phase 3 check): answered "CSRF"; it protects against XSS (JS can't read it). Cookies are the CSRF *risk*, handled by SameSite.
+- Interceptor before/after `next` (Phase 3 check): knew "set the header", not "before = request going out, after (in pipe) = response coming back".
+- Property vs event binding: knew the names; also needs "a property binding is re-evaluated on every render, so an action in it runs repeatedly".
 
-**Commits:** `b87674c` refresh-token fix, `9f06cdb` remove Next.js frontend, `41bcec7` phase 0, `a4d76c0` phase 1, `08cd0ae` phase 2 models, then the phase 2 commit.
+**Commits:** `b87674c` refresh-token fix, `9f06cdb` remove Next.js frontend, `41bcec7` phase 0, `a4d76c0` phase 1, `08cd0ae` phase 2 models, `4b29570` phase 2, `b9276d8` phase 3 wip (auth service, interceptor, login). All pushed to `origin/master` on 2026-12-15.
 
 ---
 
@@ -64,3 +61,11 @@
 - Phase 3 step B (Login): route config crashed the router (`redirectTo` + `component` on one route; `''` redirect without `pathMatch: 'full'`); validators not in an array (2nd one landed in the async slot); `formControlName` without a `<form [formGroup]>` parent; `hasError('minLength')` instead of `'minlength'`; `[disabled]="login()"` (an action inside a property binding, so it would run on every render); `hasRole` before the request finished. All fixed. Asked whether `next` takes an argument and whether `tap` is needed in the component: explained `Observable<void>` gives `() =>`, and `tap` already ran in the service. Real login worked: token saved with an array `roles`, 10-minute `exp` (Phase 4 refresh). Learner skipped the `/rider` and `/driver` placeholder page.
 - Step A check questions (why `authInterceptor` works before `next` and `apiInterceptor` after; why no token to `/auth/refresh`) were asked but not answered. Ask again before the Phase 3 commit.
 - Session ended before Signup.
+
+## 2026-12-16: Session 3
+- Recall quiz: binding names right but not the "re-evaluated every render" consequence; async order and `localStorage` origin scope missed (added to Shaky).
+- Signup done: unreachable route (still a redirect), `markAllAsTouched` without `()`, navigated to `/signup`, auto-imported `email` again, then deleted the wrong imports (build broke). Links with `RouterLink` both ways. Duplicate email shows "User already exists with email …".
+- html-validate false positives (attribute case in Angular templates): learner added `.htmlvalidate.json` with `attr-case` off. Real ones: `autocomplete` on password inputs.
+- Puzzle "Bad credentials" → learner picked "keep the status in the interceptor error" (no reason given). Added `HttpError extends Error` with `status`; first defined but never thrown, then the `??` moved to the wrong argument, then `apiError.status` (string "UNAUTHORIZED") instead of `err.status` (number). Lesson: `err.error` is `any`, so TS can't catch it. Fixed; proxy confirms 401.
+- Phase 3 check questions: singleton good (completed with "the component is destroyed on navigation"); interceptor order partial; HttpOnly answered CSRF (it's XSS). Phase 3 committed (functionality only; test, Signal Forms and UI deferred).
+- `RouterLink` broke the CLI "should create" specs (no `ActivatedRoute`): tutor added `provideRouter([])` to both specs on request. `ng test` 6/6.

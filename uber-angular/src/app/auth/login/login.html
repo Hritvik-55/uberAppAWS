@@ -1,7 +1,7 @@
 <form [formGroup]="form" (ngSubmit)="login()">
     <mat-form-field>
         <mat-label>Email</mat-label>
-        <input matInput formControlName="email">
+        <input matInput formControlName="email" type="email">
         @if (form.controls.email.hasError('required')) {
         <mat-error>Email is required</mat-error>
         }
@@ -11,7 +11,7 @@
     </mat-form-field>
     <mat-form-field>
         <mat-label>Password</mat-label>
-        <input matInput formControlName="password" type="password">
+        <input matInput formControlName="password" type="password" autocomplete="current-password">
         @if (form.controls.password.hasError('required')) {
         <mat-error>Password is required</mat-error>
         }
@@ -20,4 +20,6 @@
         }
     </mat-form-field>
     <button mat-flat-button type="submit" [disabled]="saving()">Login</button>
+    <a routerLink="/signup">Create an account</a>
+
 </form>

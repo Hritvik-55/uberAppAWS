@@ -10,10 +10,16 @@ export const apiInterceptor: HttpInterceptorFn = (req, next) => {
       return event;
     }),
 
-    catchError((err: HttpErrorResponse) => throwError(() => new Error(err.error?.apiError?.message ?? 'Something went wrong')))
+    catchError((err: HttpErrorResponse) => throwError(() => new HttpError(err.error?.apiError?.message ?? 'Something went wrong', err.status)))
   )
 };
 function isWrapped(body: unknown): body is { data: unknown } {
   return typeof body === 'object' && body != null && 'data' in body;
+}
+
+export class HttpError extends Error {
+  constructor(message: string, public status: number) {
+    super(message);
+  }
 }
 
