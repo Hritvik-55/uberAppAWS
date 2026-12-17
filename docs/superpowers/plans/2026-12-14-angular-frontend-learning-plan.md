@@ -250,13 +250,13 @@ uber-angular/
 
 **Concepts:** `provideRouter(routes)`; lazy loading with `loadComponent`; child routes; `CanActivateFn` and returning a `UrlTree`; `routerLink`/`routerLinkActive`; content projection with `<ng-content>` (including named slots via `select`); Material toolbar, sidenav and list; M3 theming with Sass and CSS variables.
 
-- [ ] `core/auth-guard.ts`: `authGuard: CanActivateFn`, which redirects to `/login` with a `UrlTree` when logged out, and `roleGuard(role): CanActivateFn`, which redirects to `/` when the role is missing.
-- [ ] `app.routes.ts`:
+- [x] `core/auth-guard.ts`: `authGuard: CanActivateFn`, which redirects to `/login` with a `UrlTree` when logged out, and `roleGuard(role): CanActivateFn`, which redirects to `/` when the role is missing.
+- [x] `app.routes.ts`:
   - `/login` and `/signup` are public.
   - `''` loads the shell (`authGuard`). Its children are `rider/...` (`roleGuard('RIDER')`) and `driver/...` (`roleGuard('DRIVER')`), all lazy-loaded.
   - The empty child path sends drivers to `/driver` and everyone else to `/rider`.
   - `**` redirects to `''`.
-- [ ] `shared/shell`: a toolbar showing the app name and the user's email from `AuthService.user()`, a logout button, nav links based on role, and a `<router-outlet>`.
+- [x] `shared/shell`: a toolbar showing the app name and the user's email from `AuthService.user()`, a logout button, nav links based on role, and a `<router-outlet>`.
 - [ ] `shared/card`: a `Card` component with a header slot, a body slot and an actions slot (`<ng-content select="...">`). All dashboard cards from here on use it.
 - [ ] **Theming:**
   - Run `ng generate @angular/material:theme-color` with the brand hex, and use the generated palette in the `mat.theme` call in `styles.scss`.
