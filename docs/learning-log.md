@@ -2,14 +2,13 @@
 
 ## Pick up here
 
-**Where we are:** Phases 0–3 done (Phase 3 functionality only; test, Signal Forms, UI deferred). Auth files: `core/service/auth.ts` (class `Auth`, `signUp`), `core/service/interceptor/auth-interceptor.ts`, `core/api-interceptor.ts` (now throws `HttpError` with `status`). Login and Signup at `auth/login`, `auth/signup`; routes `login`, `signup`, `''` → `login`. No `/rider` or `/driver` page yet (NG04002 after login is expected). Next: Phase 4, silent token refresh.
+**Where we are:** Phases 0–4 done (functionality only; tests, Signal Forms, UI deferred). Auth: `core/service/auth.ts` (class `Auth`: `signUp`, `login`, `refresh`, `logout`, `setToken`, `user`, `hasRole`), `core/service/interceptor/auth-interceptor.ts` (Bearer header + 401 → refresh → retry once with `RETRIED`), `core/api-interceptor.ts` (unwraps `data`, throws `HttpError` with `status`). Login and Signup at `auth/login`, `auth/signup`; routes `login`, `signup`, `''` → `login`. No `/rider` or `/driver` page yet (NG04002 after login). Next: Phase 5.
 
-**Open the next session with the recall quiz** (answered from memory):
-1. Why does `HttpError` carry `err.status` and not `err.error?.apiError?.status`? What's the difference between the two?
-2. What happens to `hasRole` if you check it on the line after `.subscribe(...)` instead of inside `next`?
-3. What does `HttpOnly` protect the refresh token from, and why isn't it CSRF?
+**Open the next session with:**
+1. **Exercise:** rewrite the refresh logic of `authInterceptor` from only the 6-line story (send with token → if it fails with 401 and not retried → get a new token → if that fails, log out and go to login → then send again using the new token → other failures pass on). No skeleton; the 5-operator table is the only hint. Compare with the committed version.
+2. Quiz: `switchMap` vs `map` (when does your function return an Observable?); where `inject()` is allowed; reversed interceptor order; async order (`subscribe` vs the next line); HttpOnly = XSS, not CSRF.
 
-**Next steps (Phase 4):** teach `catchError` + `switchMap` retry, the `HttpContextToken` retry flag, and interceptor order (first = outermost, so `authInterceptor` sees the raw 401 before `apiInterceptor`). Extend `authInterceptor`: on a 401 (not from `/api/auth/*`), call `/api/auth/refresh` (the cookie is sent automatically), `setToken` the new token, retry once; if refresh fails, `logout()` and go to `/login`. Tests skipped unless asked. Small leftovers: unused `FormGroup`/`FormsModule` in `signup.ts`; destructuring tidy-up in Login.
+**Next steps (Phase 5, functionality first):** `authGuard` / `roleGuard` (`CanActivateFn`, `UrlTree`); routes with a guarded shell, lazy `rider/...` and `driver/...` children, empty child redirecting by role, `**` → `''`; `shared/shell` (toolbar with email, logout, role-based links, `<router-outlet>`). Theming, `shared/card` and the theme service are UI; ask the learner whether to do them now or in the polish pass. Small leftovers: unused `FormGroup`/`FormsModule` in `signup.ts`; destructuring tidy-up in Login.
 
 **How to start a session:**
 - Backend: run from IntelliJ (local run config; env vars live there). Check `http://localhost:8080/swagger-ui/index.html`.
@@ -39,10 +38,12 @@
 - Async order (quiz 2026-12-16): didn't see that code after `.subscribe(...)` runs *before* the response arrives, so the token isn't saved yet. Matters for every `subscribe` from now on.
 - `localStorage` scope (quiz 2026-12-16): answered "cached"; it's per origin (protocol + host + port), so apps on the same port share it.
 - HttpOnly cookie (Phase 3 check): answered "CSRF"; it protects against XSS (JS can't read it). Cookies are the CSRF *risk*, handled by SameSite.
+- Interceptor order (Phase 4 check): thought "api = responses, auth = requests". Both see both; the first in the list is outermost, so the later one sees the response first. Ask again.
 - Interceptor before/after `next` (Phase 3 check): knew "set the header", not "before = request going out, after (in pipe) = response coming back".
+- RxJS composition (2026-12-17): learner said they couldn't have written the refresh interceptor without the skeleton. Taught the method: write the story in plain English → translate with the 5-operator table (`map` change, `tap` side effect, `switchMap` then another request using the result, `catchError` if it fails, `throwError` pass it on) → order in the pipe = time. **Next session: have them rewrite the interceptor from only the 6-line story, no skeleton.** Practice answers: `switchMap` vs `map` partial (missed "the function returns an Observable, so `switchMap` subscribes to it"); missing `RETRIED` → said "throws", it's an infinite loop; `inject()` → said "should be available everywhere", reversed (only in the injection context, at the top). Ask all three again.
 - Property vs event binding: knew the names; also needs "a property binding is re-evaluated on every render, so an action in it runs repeatedly".
 
-**Commits:** `b87674c` refresh-token fix, `9f06cdb` remove Next.js frontend, `41bcec7` phase 0, `a4d76c0` phase 1, `08cd0ae` phase 2 models, `4b29570` phase 2, `b9276d8` phase 3 wip (auth service, interceptor, login). All pushed to `origin/master` on 2026-12-15.
+**Commits:** `b87674c` refresh-token fix, `9f06cdb` remove Next.js frontend, `41bcec7` phase 0, `a4d76c0` phase 1, `08cd0ae` phase 2 models, `4b29570` phase 2, `b9276d8` phase 3 wip (all pushed 2026-12-15), `cf37ff8` phase 3 (not pushed).
 
 ---
 
@@ -69,3 +70,9 @@
 - Puzzle "Bad credentials" → learner picked "keep the status in the interceptor error" (no reason given). Added `HttpError extends Error` with `status`; first defined but never thrown, then the `??` moved to the wrong argument, then `apiError.status` (string "UNAUTHORIZED") instead of `err.status` (number). Lesson: `err.error` is `any`, so TS can't catch it. Fixed; proxy confirms 401.
 - Phase 3 check questions: singleton good (completed with "the component is destroyed on navigation"); interceptor order partial; HttpOnly answered CSRF (it's XSS). Phase 3 committed (functionality only; test, Signal Forms and UI deferred).
 - `RouterLink` broke the CLI "should create" specs (no `ActivatedRoute`): tutor added `provideRouter([])` to both specs on request. `ng test` 6/6.
+
+## 2026-12-17: Session 4
+- Recall quiz: `err.status` vs `apiError.status` partial (thought the body has no status); async order wrong again, reversed (thought `next` runs early); HttpOnly answered CSRF again. Asked the learner to write 2 and 3 in `notes.md`. Repeat both next session.
+- Phase 4: `refresh()` in `Auth`, first with `map(r => this.token)` (the signal, not its value), told to use `r.accessToken`.
+- Phase 4 interceptor: given a skeleton with blanks (filled in correctly), plus the warning that `inject()` only works at the top of the function. First version had the refresh's `catchError` below `switchMap`, so a failing retry (404/500) would also log the user out; moved above. Taught "an operator only sees what comes from above it". Build + tests 6/6. Backend checked via proxy: garbled token gives 401, refresh with cookie gives a new token, without cookie 401, cookie path `/api/auth`. Browser test passed with a temporary "load my profile" button on Login (tutor added it on request, then removed it): garbled token → 401 → refresh 200 → 200; no cookie → 401 → refresh 401 → token removed. Gotcha found: editing Local Storage in DevTools doesn't change the signal (read once at startup), so reload after garbling. Also a 403 (no token sent) doesn't trigger refresh, which is correct.
+- Phase 4 check questions: refresh without header good (completed with "the backend filter checks any Bearer, even on public routes"); reversed order wrong ("api is for responses, auth for requests"): both see both directions; reversed, api converts the 401 first and auth's `instanceof HttpErrorResponse` fails, so refresh never runs. Phase 4 committed (interceptor test and `shareReplay` stretch skipped).

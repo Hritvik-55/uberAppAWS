@@ -233,12 +233,12 @@ uber-angular/
 
 **Concepts:** RxJS `catchError` + `switchMap` for retrying; `HttpContext` tokens to mark retried requests; interceptor order; avoiding infinite loops; testing an interceptor.
 
-- [ ] Extend `authInterceptor`:
+- [x] Extend `authInterceptor`:
   - On a **401** from a request other than login, signup or refresh, call `POST /api/auth/refresh` once.
   - Store the new access token through `setToken`, and retry the original request with the new header.
   - If the refresh fails, call `logout()` and navigate to `/login`.
-- [ ] Use an `HttpContextToken<boolean>` (`RETRIED`) so a request is retried at most once.
-- [ ] Register interceptors as `withInterceptors([apiInterceptor, authInterceptor])`. The **first one is outermost**, so `authInterceptor` sees the raw 401 `HttpErrorResponse` before `apiInterceptor` turns it into a plain `Error`. Reversed, the refresh logic never sees a 401. Teach this ordering rule explicitly.
+- [x] Use an `HttpContextToken<boolean>` (`RETRIED`) so a request is retried at most once.
+- [x] Register interceptors as `withInterceptors([apiInterceptor, authInterceptor])`. The **first one is outermost**, so `authInterceptor` sees the raw 401 `HttpErrorResponse` before `apiInterceptor` turns it into a plain `Error`. Reversed, the refresh logic never sees a 401. Teach this ordering rule explicitly.
 - [ ] Test: first call returns 401 → the interceptor calls refresh → the retried call returns 200 with the new `Authorization` header. A second test: refresh fails → `logout()` is called.
 - [ ] Optional stretch goal: share one in-flight refresh between parallel 401s using `shareReplay(1)`.
 

@@ -67,4 +67,11 @@ export class Auth {
         )
     }
 
+    refresh(): Observable<string> {
+        return this.http.post<LoginResponseDTO>('/api/auth/refresh', {}).pipe(
+            tap(r => this.setToken(r.accessToken)),
+            map(r => r.accessToken)
+        )
+    }
+
 }
