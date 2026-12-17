@@ -1,0 +1,14 @@
+<app-point-input label="Pickup" (pointChange)="pickup.set($event)"></app-point-input>
+<app-point-input label="DropOff" (pointChange)="dropoff.set($event)"></app-point-input>
+<mat-form-field>
+    <mat-label>Payment</mat-label>
+    <mat-select (selectionChange)="paymentMethod.set($event.value)" [value]="paymentMethod()">
+        <mat-option value="CASH">Cash</mat-option>
+        <mat-option value="WALLET">Wallet</mat-option>
+    </mat-select>
+</mat-form-field>
+<button mat-flat-button [disabled]="saving() || !pickup() || !dropoff()" (click)="requestRide()">Request</button>
+@if (request(); as r) {
+{{r.id}}
+{{r.fare | currency: 'INR'}}
+}

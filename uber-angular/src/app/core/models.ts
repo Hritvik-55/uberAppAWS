@@ -66,6 +66,9 @@ export interface RideRequestDTO {
   fare: number;
 }
 
+export type newRideRequestDTO = Pick<RideRequestDTO, 'pickUpLocation' | 'dropOffLocation' | 'paymentMethod'>;
+
+
 export interface RideDTO {
   id: number;
   rider: RiderDTO;

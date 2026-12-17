@@ -280,13 +280,13 @@ uber-angular/
 
 **Concepts:** component inputs and outputs with `input()`/`output()`; `model()` for two-way binding; `ControlValueAccessor` (optional); custom pipes; `AsyncPipe` vs `toSignal`; polling with `timer` + `switchMap` and cleanup with `takeUntilDestroyed`.
 
-- [ ] `rider/rider-service.ts`: `RiderService` with:
+- [x] `rider/rider-service.ts`: `RiderService` with:
   - `requestRide(dto: { pickUpLocation: PointDTO; dropOffLocation: PointDTO; paymentMethod: PaymentMethod }): Observable<RideRequestDTO>`
   - `cancelRide(rideId: number): Observable<RideDTO>`
   - `rateDriver(rideId: number, rating: number): Observable<DriverDTO>`
   - `getMyProfile(): Observable<RiderDTO>`
   - `getMyRides(pageOffset: number, pageSize: number): Observable<Page<RideDTO>>`
-- [ ] `shared/point-input`: a latitude and longitude number-input pair that emits a `PointDTO`, **longitude first**. It validates lat between -90 and 90 and lng between -180 and 180. Test values: pickup `[77.5946, 12.9716]`, dropoff `[77.6412, 12.9784]`.
+- [x] `shared/point-input`: a latitude and longitude number-input pair that emits a `PointDTO`, **longitude first**. It validates lat between -90 and 90 and lng between -180 and 180. Test values: pickup `[77.5946, 12.9716]`, dropoff `[77.6412, 12.9784]`.
 - [ ] `shared/ride-status-label-pipe.ts`: `RideStatusLabelPipe` turns `CONFIRMED` into "Driver on the way", `ONGOING` into "On trip", `ENDED` into "Completed" and `CANCELLED` into "Cancelled".
 - [ ] `shared/ride-status-chip`: a `mat-chip` with a color and icon per `RideStatus`, labelled with the pipe.
 - [ ] `rider/request-ride` component:

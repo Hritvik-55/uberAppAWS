@@ -1,0 +1,25 @@
+<h3>{{label()}}</h3>
+<div [formGroup]="form">
+    <mat-form-field>
+        <mat-label>Latitude</mat-label>
+        <input type="number" matInput formControlName="latitude" (input)="passCoords()">
+        @if (form.controls.latitude.hasError('required')) { <mat-error> Required </mat-error>}
+        @if (form.controls.latitude.hasError('min')) {
+        <mat-error>Must be >= -90</mat-error>
+        }
+        @if (form.controls.latitude.hasError('max')) {
+        <mat-error>Must be <= 90</mat-error>
+        }
+    </mat-form-field>
+    <mat-form-field>
+        <mat-label>Longitude</mat-label>
+        <input type="number" matInput formControlName="longitude" (input)="passCoords()">
+        @if (form.controls.longitude.hasError('required')) { <mat-error> Required </mat-error>}
+        @if (form.controls.longitude.hasError('min')) {
+        <mat-error>Must be >= -180</mat-error>
+        }
+        @if (form.controls.longitude.hasError('max')) {
+        <mat-error>Must be <= 180</mat-error>
+        }
+    </mat-form-field>
+</div>
