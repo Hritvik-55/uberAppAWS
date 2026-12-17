@@ -287,16 +287,16 @@ uber-angular/
   - `getMyProfile(): Observable<RiderDTO>`
   - `getMyRides(pageOffset: number, pageSize: number): Observable<Page<RideDTO>>`
 - [x] `shared/point-input`: a latitude and longitude number-input pair that emits a `PointDTO`, **longitude first**. It validates lat between -90 and 90 and lng between -180 and 180. Test values: pickup `[77.5946, 12.9716]`, dropoff `[77.6412, 12.9784]`.
-- [ ] `shared/ride-status-label-pipe.ts`: `RideStatusLabelPipe` turns `CONFIRMED` into "Driver on the way", `ONGOING` into "On trip", `ENDED` into "Completed" and `CANCELLED` into "Cancelled".
+- [x] `shared/ride-status-label-pipe.ts`: `RideStatusLabelPipe` turns `CONFIRMED` into "Driver on the way", `ONGOING` into "On trip", `ENDED` into "Completed" and `CANCELLED` into "Cancelled".
 - [ ] `shared/ride-status-chip`: a `mat-chip` with a color and icon per `RideStatus`, labelled with the pipe.
-- [ ] `rider/request-ride` component:
+- [x] `rider/request-ride` component:
   - A form with pickup, dropoff and payment method. On submit, show the returned fare (`currency:'INR'`) and request ID.
   - Then show "Finding your driver…" with **no Cancel button** (the backend can't cancel a pending request).
   - Poll `getMyRides(0, 1)` every 5 s. A ride counts as this request's only if its `createdTime` is **after** the request's `requestedTime`; older rides are ignored.
   - Keep polling until the ride is `ENDED` or `CANCELLED`.
   - While `CONFIRMED`, show the **OTP** prominently (the rider tells it to the driver) and a Cancel button. Stop polling when the component is destroyed.
 - [ ] `shared/ride-timeline`: Requested → Confirmed → Ongoing → Ended, driven by an `input()` of the current status.
-- [ ] To test without the driver UI, act as the driver with the Phase 0 `.http` file (accept, start, end).
+- [x] To test without the driver UI, act as the driver with the Phase 0 `.http` file (accept, start, end).
 - [ ] **UI and motion:**
   - Big "Where to?" heading; pickup and dropoff inputs stacked and joined by a dotted vertical line with dot icons.
   - Payment method as two selectable cards, not plain radios.

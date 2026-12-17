@@ -7,8 +7,25 @@
         <mat-option value="WALLET">Wallet</mat-option>
     </mat-select>
 </mat-form-field>
-<button mat-flat-button [disabled]="saving() || !pickup() || !dropoff()" (click)="requestRide()">Request</button>
+<button mat-flat-button [disabled]="saving() || !pickup() || !dropoff() || request()"
+    (click)="requestRide()">Request</button>
 @if (request(); as r) {
 {{r.id}}
 {{r.fare | currency: 'INR'}}
+
+@if(ride(); as ride){
+{{ride.rideStatus | rideStatus}}
+@if(ride.rideStatus === 'CONFIRMED'){
+{{ride.otp}}
+<button mat-flat-button (click)="cancel(ride.id)">Cancel Ride</button>
+}
+@if (ride.rideStatus === 'ENDED' || ride.rideStatus === 'CANCELLED') {
+<button mat-flat-button (click)="newRide()">New Ride</button>
+}
+}
+@else {
+<span>Finding your Driver !!!</span>
+}
+
+
 }
