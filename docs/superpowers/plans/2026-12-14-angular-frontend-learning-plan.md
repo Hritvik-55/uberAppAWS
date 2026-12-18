@@ -349,7 +349,7 @@ Needs the Phase 0 backend fixes and the driver account from Phase 0.
   - An "Accept ride request" field for the request ID.
   - A "current ride" card driven by a `signal<RideDTO | null>`. It shows only the actions valid for the ride's status: CONFIRMED → OTP input + Start, or Cancel (with a `MatDialog` confirmation); ONGOING → End; ENDED → rate the rider.
   - **Never display `ride.otp` here.**
-- [ ] `shared/auto-advance.ts`: an `AutoAdvance` directive for the four OTP digit boxes. Typing a digit moves focus to the next box; Backspace on an empty box moves back.
+- [x] `shared/auto-advance.ts`: an `AutoAdvance` directive for the four OTP digit boxes. Typing a digit moves focus to the next box; Backspace on an empty box moves back.
 - [ ] `driver/driver-rides`: extract the Phase 7 table into a shared `RidesTable` component, with an `input()` for the rides page and an `output()` for row actions, and use it on both the rider and driver sides. That's the refactoring lesson of this phase.
 - [ ] **UI and motion:**
   - A bento-grid dashboard built from `Card`s, with the current-ride card spanning two columns and an animated status dot on the availability card.

@@ -1,5 +1,7 @@
 @if (profile.hasValue()) {
-<p> {{profile.value().user.name}} · ★ {{ profile.value().rating }} · {{ profile.value().vehicleId }} · {{
+<p> {{profile.value().user.name}} · ★ {{ profile.value().rating }} · {{ profile.value().vehicleId }} · Today (est.) {{
+    earnings() |
+    currency: 'INR'}} · {{
     profile.value().available ? 'Available' : 'Busy' }} </p>
 }
 
@@ -7,8 +9,11 @@
 <p>Ride # {{ride.id}} : {{ride.rideStatus | rideStatus}} </p>
 @switch (ride.rideStatus) {
 @case ('CONFIRMED') {
-<input #otp placeholder="OTP from rider">
-<button mat-flat-button (click)="start(otp.value)">Start</button>
+<input #d1 maxlength="1" inputmode="numeric" appAutoAdvance>
+<input #d2 maxlength="1" inputmode="numeric" appAutoAdvance>
+<input #d3 maxlength="1" inputmode="numeric" appAutoAdvance>
+<input #d4 maxlength="1" inputmode="numeric" appAutoAdvance>
+<button mat-flat-button (click)="start(d1.value + d2.value + d3.value + d4.value)">Start</button>
 <button mat-flat-button (click)="cancel(ride.id)">Cancel</button>
 }
 @case ('ONGOING') {
