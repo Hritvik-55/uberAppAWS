@@ -27,7 +27,7 @@ export class DriverHome {
     const ride = this.latest.value()?.content[0];
     return ride && (ride.rideStatus === 'ONGOING' || ride.rideStatus === 'CONFIRMED') ? ride : null;
   });
-  private recent = this.driverService.getRidesResource(signal(0), signal(50));
+  private readonly recent = this.driverService.getRidesResource(signal(0), signal(50));
 
   earnings = computed(() => {
     const rides = this.recent.value()?.content ?? [];

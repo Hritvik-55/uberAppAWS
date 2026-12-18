@@ -1,0 +1,15 @@
+@if (rides.isLoading()) {
+<span>Rides are Loading ...</span>
+}
+
+@else if (rides.error()) {
+<span>Couldn't load rides</span>
+}
+
+@else if(rides.hasValue()) {
+<app-rides-table [rides]="rides.value().content" (cancel)="cancel($event)"
+    (rate)="rate($event.rideId, $event.rating)"></app-rides-table>
+}
+
+<mat-paginator [length]="rides.hasValue() ? rides.value().totalElements : 0" [pageSize]="pageSize()"
+    [pageIndex]="pageOffset()" [pageSizeOptions]="[5,10,15,20]" (page)="onPage($event)"></mat-paginator>

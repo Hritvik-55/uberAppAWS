@@ -2,14 +2,13 @@ import { Component, inject, linkedSignal, signal } from '@angular/core';
 import { RiderService } from '../rider-service';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatTableModule } from '@angular/material/table';
-import { CurrencyPipe, DatePipe } from '@angular/common';
-import { RideStatusPipe } from '../../shared/pipe/ride-status/ride-status-pipe';
 import { MatButtonModule } from '@angular/material/button';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { RidesTable } from '../../shared/component/rides-table/rides-table';
 
 @Component({
-  imports: [MatTableModule, MatPaginatorModule, CurrencyPipe, DatePipe, RideStatusPipe, MatButtonModule, MatSelectModule],
+  imports: [MatTableModule, MatPaginatorModule, MatButtonModule, MatSelectModule, RidesTable],
   selector: 'app-my-rides',
   styleUrl: './my-rides.scss',
   templateUrl: './my-rides.html',
@@ -23,7 +22,6 @@ export class MyRides {
 
   rides = this.riderService.getRidesResource(this.pageOffset, this.pageSize);
 
-  columns = ['id', 'status', 'fare', 'payment', 'created', 'actions'];
 
   onPage(e: PageEvent) {
     if (e.pageSize !== this.pageSize()) {

@@ -82,7 +82,7 @@ export interface RideDTO {
   otp: string; // never show this on the driver side
   startedAt: string | null; // null until the ride starts
   endedAt: string | null; // null until the ride ends
-  ratingGiven: number | null; // only filled in by the rider's getMyRides
+  ratingGiven: number | null; // the rating the logged-in user gave; filled in by both getMyRides
 }
 
 export interface RatingDTO {

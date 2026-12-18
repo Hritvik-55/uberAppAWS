@@ -4,6 +4,7 @@ import com.application.uberApp.dto.DriverDTO;
 import com.application.uberApp.dto.RideDTO;
 import com.application.uberApp.dto.RiderDTO;
 import com.application.uberApp.entities.Driver;
+import com.application.uberApp.entities.Rating;
 import com.application.uberApp.entities.Ride;
 import com.application.uberApp.entities.RideRequest;
 import com.application.uberApp.entities.User;
@@ -11,6 +12,7 @@ import com.application.uberApp.entities.enums.RideRequestStatus;
 import com.application.uberApp.entities.enums.RideStatus;
 import com.application.uberApp.exceptions.ResourceNotFoundException;
 import com.application.uberApp.repositories.DriverRepository;
+import com.application.uberApp.repositories.RatingRepo;
 import com.application.uberApp.services.*;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
@@ -29,6 +31,7 @@ public class DriverServiceImpl implements DriverService {
     private final ModelMapper mapper;
     private final PaymentService paymentService;
     private final RatingService ratingService;
+    private final RatingRepo ratingRepo;
 
     @Override
     public RideDTO cancelRide(Long rideId) {
@@ -125,9 +128,12 @@ public class DriverServiceImpl implements DriverService {
     @Override
     public Page<RideDTO> getAllMyRides(PageRequest pageRequest) {
         Driver currentDriver = getCurrentDriver();
-        return rideService.getAllRidesOfDriver(currentDriver,pageRequest).map(
-                ride -> mapper.map(ride,RideDTO.class)
-        );
+        // ponytail: one rating query per row, fine for a page; use a join if pages grow
+        return rideService.getAllRidesOfDriver(currentDriver,pageRequest).map(ride -> {
+            RideDTO dto = mapper.map(ride,RideDTO.class);
+            dto.setRatingGiven(ratingRepo.findByRide(ride).map(Rating::getRiderRating).orElse(null));
+            return dto;
+        });
     }
 
     @Override

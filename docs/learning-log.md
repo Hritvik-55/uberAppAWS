@@ -2,12 +2,12 @@
 
 ## Pick up here
 
-**Where we are:** Phases 0–7 done (functionality only). Auth, interceptors, guards and shell as before. Rider side: `rider/rider-service.ts` (HttpClient for actions; `getProfileResource`, `getRidesResource` as `httpResource`), `request-ride` (polling), `rider-profile`, `my-rides` (`mat-table` + paginator, `linkedSignal` page reset, cancel, rate). Backend now returns `RideDTO.ratingGiven` on the rider's `getMyRides` (tutor made this change on request). **Next: Phase 8** (driver features).
+**Where we are:** Phases 0–8 done (functionality only). Rider: request-ride (polling), profile, my-rides. Driver: `driver/service/driver-service.ts`, `driver-home` (profile line, earnings `computed`, current ride as `linkedSignal` from the newest ride, accept → OTP boxes with `shared/directive/auto-advance` → start → end → rate, cancel through `shared/confirm-dialog` with `filter` + `switchMap`), `driver-rides`. Both history pages use `shared/component/rides-table` (`input.required` + outputs). Backend: `ratingGiven` on both sides' `getMyRides` (tutor-written on request). **Next: Phase 9** (Leaflet map picker).
 
 **Open the next session with:**
-1. Quiz: async order (`subscribe` vs the next line; wrong 3 times); `switchMap` vs `map` (the function returns an Observable); where `inject()` / `httpResource` may be created; what `httpResource` adds over `subscribe`; `linkedSignal` vs `computed`; pass a signal vs its value into a resource.
+1. Quiz: async order (wrong 3 times; try the console.log A/B experiment); `switchMap` vs `map` (now used it in the dialog: when does the function return an Observable?); `httpResource` vs `HttpClient` (read vs act); `effect` vs `computed`/`linkedSignal`; directive vs component; why both UI and backend checks.
 
-**Next steps:** Phase 8. Loose ends: `cancelRide`'s status error message still says "does not own"; refresh cookie has no max age (dies when the browser closes); `getMyProfile()` in `RiderService` is unused; `startpolling` → `startPolling`; unused imports in `signup.ts`, `shell.ts`.
+**Next steps:** Phase 9. Loose ends: `routerLinkActiveOptions: {exact: true}` on `/driver` and `/rider` links; unused imports and `columns` in `driver-rides.ts` and `my-rides.ts`; earnings line has no label; `cancelRide` status error message still says "does not own"; refresh cookie has no max age; `getMyProfile()` unused in `RiderService`; `startpolling` → `startPolling`; unused imports in `signup.ts`, `shell.ts`; CLI specs for confirm-dialog etc. will fail (no providers) until the polish pass.
 
 **Polish pass (decided 2026-12-17): the TUTOR implements it**, not the learner. Explain each item as it is done (what changed, why, which Angular feature), in small steps the learner can follow and ask about. Covers: theming + brand font + reduced-motion rule, card component + theme service, UI/motion from Phases 3 and 5–9, status chip and ride timeline, Signal Forms comparison, the deferred tests. Do it after Phase 9. Pace estimate given: Phases 7–9 ~4–5 sessions (~Dec 21–22), polish ~3–5 more (~Dec 26–28).
 
@@ -94,3 +94,10 @@
 - `getRidesResource`: passed numbers instead of signals, return type `Page<RideDTO>`. `MyRides`: `pageSize` 0, `onPage` set only the size, missing header/data rows, `matHeaderRowDef` on the data row, wrong field names in `any`-typed cells, actions placed in the status column, `'COMPLETED'` instead of `'ENDED'`. Found `mat-table` hard to read → column recipes + assembly picture.
 - Learner noticed the rating vanishing on page change; chose the backend fix. Learner had already added the missing ownership check to `RiderServiceImpl.cancelRide`.
 - Phase 7 check: `httpResource` partial (only subscribe/unsubscribe); `linkedSignal` right idea. Committed; `ng test` not run (tests deferred).
+
+## 2026-12-18/19: Session 6 (cont.) — Phase 8 in one night
+- Tutor wrote `DriverService` on request (fixed `/api/driver` → `/api/drivers`). Asked why actions aren't `httpResource` (read vs act; it fires on creation).
+- `DriverHome`: `linkedSignal` first used ONGOING|ENDED (should be CONFIRMED|ONGOING); `MatAnchor` auto-import instead of `MatButtonModule`; cancel left the driver stuck on a CANCELLED ride. Full ride tested in two windows (normal + incognito). Committed `35d7dd8`.
+- Dialog right first time; replaced nested subscribe with `filter` + `switchMap` (stray `\` fixed). Earnings: missing `0.7`, no template line, no `reload()` after end. Directive: first `onInput` was a discarded ternary (expression vs statement again); wrote `onBackspace` alone. Committed `e74fef4`.
+- `RidesTable`: `input.required` without `()`, missing `DatePipe`, empty `(selectionChange)`, then table copied not moved. Asked "where is the event created?" (declare with `output()`, fire with `.emit`). `DriverRides` right first time. Learner spotted driver ratings missing → tutor added `ratingGiven` to the driver's `getMyRides` on request.
+- Phase 8 check: UI vs backend checks ✅ (after rephrasing); `effect` partial (said "updates automatically"; taught when it's wrong); directive nearly (said "on top of a component" → existing element, no template).

@@ -1,0 +1,44 @@
+<table mat-table [dataSource]="rides()">
+    <ng-container matColumnDef="id">
+        <th mat-header-cell *matHeaderCellDef>Id</th>
+        <td mat-cell *matCellDef="let ride">{{ride.id}}</td>
+    </ng-container>
+    <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>Status</th>
+        <td mat-cell *matCellDef="let ride">{{ride.rideStatus | rideStatus}}</td>
+    </ng-container>
+    <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef>Actions</th>
+        <td mat-cell *matCellDef="let ride">
+            @if(ride.rideStatus === "CONFIRMED"){
+            <button mat-button (click)="cancel.emit(ride.id)">Cancel</button>
+            }
+            @if (ride.rideStatus === 'ENDED') {
+            @if (ride.ratingGiven) {
+            <span>★ {{ride.ratingGiven}}</span>
+            } @else {
+            <mat-select placeholder="Rate" (selectionChange)="rate.emit({rideId: ride.id, rating : $event.value})">
+                @for (n of [1,2,3,4,5]; track n) {
+                <mat-option [value]="n"> {{n}} </mat-option>
+                }
+            </mat-select>
+            }
+            }
+        </td>
+    </ng-container>
+    <ng-container matColumnDef="fare">
+        <th mat-header-cell *matHeaderCellDef>Fare</th>
+        <td mat-cell *matCellDef="let ride">{{ride.fare | currency : 'INR'}}</td>
+    </ng-container>
+    <ng-container matColumnDef="payment">
+        <th mat-header-cell *matHeaderCellDef>Payment</th>
+        <td mat-cell *matCellDef="let ride">{{ride.paymentMethod}}</td>
+    </ng-container>
+    <ng-container matColumnDef="created">
+        <th mat-header-cell *matHeaderCellDef>Created</th>
+        <td mat-cell *matCellDef="let ride">{{ride.createdTime | date: 'short'}}</td>
+    </ng-container>
+    <tr mat-header-row *matHeaderRowDef="columns"></tr>
+    <tr mat-row *matRowDef="let row; columns : columns"></tr>
+
+</table>

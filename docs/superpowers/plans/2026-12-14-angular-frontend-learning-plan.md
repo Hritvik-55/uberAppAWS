@@ -342,7 +342,7 @@ Needs the Phase 0 backend fixes and the driver account from Phase 0.
   - `getMyProfile(): Observable<DriverDTO>`
   - `getMyRides(pageOffset: number, pageSize: number): Observable<Page<RideDTO>>`
 - [x] **Watch the parameter naming:** `startRide` and `endRide` take a **ride id**, not a ride request ID. Only `acceptRide` takes a ride request ID.
-- [ ] `driver/driver-dashboard` component:
+- [x] `driver/driver-dashboard` component:
   - A profile card (rating, vehicle).
   - An availability card that is **read-only**: there's no toggle endpoint until Phase 10.
   - A "today's earnings" card computed client-side: the sum of `fare × 0.7` for `ENDED` rides whose `endedAt` is today, from `getMyRides(0, 50)`. The 0.7 is the driver's share after the backend's 30% `PLATFORM_COMMISSION`. Label it as an estimate.
@@ -350,7 +350,7 @@ Needs the Phase 0 backend fixes and the driver account from Phase 0.
   - A "current ride" card driven by a `signal<RideDTO | null>`. It shows only the actions valid for the ride's status: CONFIRMED → OTP input + Start, or Cancel (with a `MatDialog` confirmation); ONGOING → End; ENDED → rate the rider.
   - **Never display `ride.otp` here.**
 - [x] `shared/auto-advance.ts`: an `AutoAdvance` directive for the four OTP digit boxes. Typing a digit moves focus to the next box; Backspace on an empty box moves back.
-- [ ] `driver/driver-rides`: extract the Phase 7 table into a shared `RidesTable` component, with an `input()` for the rides page and an `output()` for row actions, and use it on both the rider and driver sides. That's the refactoring lesson of this phase.
+- [x] `driver/driver-rides`: extract the Phase 7 table into a shared `RidesTable` component, with an `input()` for the rides page and an `output()` for row actions, and use it on both the rider and driver sides. That's the refactoring lesson of this phase.
 - [ ] **UI and motion:**
   - A bento-grid dashboard built from `Card`s, with the current-ride card spanning two columns and an animated status dot on the availability card.
   - The OTP boxes shake when the OTP is wrong.

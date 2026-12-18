@@ -16,6 +16,7 @@ export const routes: Routes = [
             { path: 'driver', loadComponent: () => import('./driver/driver-home/driver-home').then(m => m.DriverHome), canActivate: [roleGuard('DRIVER')] },
             { path: 'rider/profile', loadComponent: () => import('./rider/rider-profile/rider-profile').then(m => m.RiderProfile), canActivate: [roleGuard('RIDER')] },
             { path: 'rider/rides', loadComponent: () => import('./rider/my-rides/my-rides').then(m => m.MyRides), canActivate: [roleGuard('RIDER')] },
+            { path: 'driver/rides', loadComponent: () => import('./driver/driver-rides/driver-rides').then(m => m.DriverRides), canActivate: [roleGuard('DRIVER')] },
             { path: '', pathMatch: 'full', redirectTo: () => inject(Auth).hasRole('DRIVER') ? 'driver' : 'rider' }
         ],
     },

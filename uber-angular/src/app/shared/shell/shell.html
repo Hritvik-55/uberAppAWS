@@ -1,12 +1,22 @@
 <mat-toolbar>
     <span>Uber</span>
     @if (hasRoleDriver()) {
-    <a routerLink="/driver" routerLinkActive="active">Driver</a>
-    }
+    <ul>
+        <li><a routerLink="/driver" routerLinkActive="active">Driver Profile</a></li>
+        <li> <a routerLink="/driver/rides" routerLinkActive="active">Driver Rides</a></li>
+    </ul>
 
-    <a routerLink="/rider" routerLinkActive="active">Rider</a>
-    <a routerLink="/rider/profile" routerLinkActive="active">Profile</a>
-    <a routerLink="/rider/rides" routerLinkActive="active">My Rides</a>
+
+    }
+    <ul>
+        <li><a routerLink="/rider" routerLinkActive="active">Rider</a></li>
+        <li><a routerLink="/rider/profile" routerLinkActive="active">Profile</a></li>
+        <li><a routerLink="/rider/rides" routerLinkActive="active">My Rides</a></li>
+
+    </ul>
+
+
+
     <span>{{auth.user()?.email}}</span>
     <button mat-button (click)="logout()">Log Out</button>
 
