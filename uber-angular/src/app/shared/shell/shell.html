@@ -5,6 +5,8 @@
     }
 
     <a routerLink="/rider" routerLinkActive="active">Rider</a>
+    <a routerLink="/rider/profile" routerLinkActive="active">Profile</a>
+    <a routerLink="/rider/rides" routerLinkActive="active">My Rides</a>
     <span>{{auth.user()?.email}}</span>
     <button mat-button (click)="logout()">Log Out</button>
 

@@ -312,8 +312,8 @@ uber-angular/
 
 **Concepts:** `httpResource` / `resource` for loading data as signals (check angular.dev for its status in the installed version); `linkedSignal`; `mat-table` + `mat-paginator`; skeleton loading states.
 
-- [ ] `rider/rider-profile` component: load the profile with `httpResource`; show name, email and rating. Handle its loading and error states in the template.
-- [ ] `rider/my-rides` component:
+- [x] `rider/rider-profile` component: load the profile with `httpResource`; show name, email and rating. Handle its loading and error states in the template.
+- [x] `rider/my-rides` component:
   - Keep `pageIndex` and `pageSize` as signals, and use `linkedSignal` so `pageIndex` resets to 0 whenever `pageSize` changes.
   - Load rides with `httpResource` built from those signals, so changing a page refetches on its own.
   - Show a `mat-table` (id, status chip, fare, payment, created time with the `date` pipe) and a `mat-paginator`.

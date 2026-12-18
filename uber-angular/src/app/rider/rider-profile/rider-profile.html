@@ -1,0 +1,16 @@
+@if (profile.isLoading()) {
+<span>Profile is Loading ...</span>
+}
+
+@else if (profile.error()) {
+<span>Couldn't load profile</span>
+}
+
+@else if(profile.hasValue()) {
+<span>{{profile.value().user.email}}</span>
+<p></p>
+<span>{{profile.value().user.name}}</span>
+<p></p>
+<span>{{profile.value().rating}}</span>
+<p></p>
+}

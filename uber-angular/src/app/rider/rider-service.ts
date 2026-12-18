@@ -1,6 +1,6 @@
-import { inject, Service } from '@angular/core';
+import { inject, Service, Signal } from '@angular/core';
 import { DriverDTO, newRideRequestDTO, Page, RideDTO, RiderDTO, RideRequestDTO } from '../core/models';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, httpResource } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 @Service()
@@ -26,6 +26,17 @@ export class RiderService {
 
     getMyRides(pageOffset: number, pageSize: number): Observable<Page<RideDTO>> {
         return this.http.get<Page<RideDTO>>('/api/rider/getMyRides', { params: { pageOffset, pageSize } });
+    }
+
+    getProfileResource() {
+        return httpResource<RiderDTO>(() => '/api/rider/getMyProfile');
+    }
+
+    getRidesResource(pageOffset: Signal<number>, pageSize: Signal<number>) {
+        return httpResource<Page<RideDTO>>(() => ({
+            url: '/api/rider/getMyRides',
+            params: { pageOffset: pageOffset(), pageSize: pageSize() },
+        }));
     }
 
 

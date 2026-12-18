@@ -26,5 +26,8 @@ public class RideDTO {
     private String otp;
     private LocalDateTime startedAt;
     private LocalDateTime endedAt;
+    // the rating the rider gave the driver; set only by the rider's getMyRides.
+    // Not "driverRating": ModelMapper would fill that from driver.rating.
+    private Integer ratingGiven;
 
 }

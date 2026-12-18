@@ -8,6 +8,7 @@ import com.application.uberApp.entities.*;
 import com.application.uberApp.entities.enums.RideRequestStatus;
 import com.application.uberApp.entities.enums.RideStatus;
 import com.application.uberApp.exceptions.ResourceNotFoundException;
+import com.application.uberApp.repositories.RatingRepo;
 import com.application.uberApp.repositories.RideRequestRepository;
 import com.application.uberApp.repositories.RiderRepository;
 import com.application.uberApp.services.DriverService;
@@ -36,12 +37,16 @@ public class RiderServiceImpl implements RiderService {
     private final RideService rideService;
     private final DriverService driverService;
     private final RatingService ratingService;
+    private final RatingRepo ratingRepo;
 
     @Override
     public RideDTO cancelRide(Long rideId)
     {
         Rider currentRider = getCurrentRider();
         Ride ride = rideService.getRideById(rideId);
+        if(!currentRider.equals(ride.getRider())){
+            throw new RuntimeException("Rider is not the owner of this ride");
+        }
         if(!ride.getRideStatus().equals(RideStatus.CONFIRMED)){
             throw new RuntimeException(("Rider does not own ride with id:"+rideId ));
         }
@@ -93,9 +98,12 @@ public class RiderServiceImpl implements RiderService {
     @Override
     public Page<RideDTO> getAllMyRides(PageRequest pageRequest) {
         Rider currentRider = getCurrentRider();
-        return rideService.getAllRidesOfRider(currentRider,pageRequest).map(
-                ride -> modelMapper.map(ride,RideDTO.class)
-        );
+        // ponytail: one rating query per row, fine for a page; use a join if pages grow
+        return rideService.getAllRidesOfRider(currentRider,pageRequest).map(ride -> {
+            RideDTO dto = modelMapper.map(ride,RideDTO.class);
+            dto.setRatingGiven(ratingRepo.findByRide(ride).map(Rating::getDriverRating).orElse(null));
+            return dto;
+        });
 
     }
 
