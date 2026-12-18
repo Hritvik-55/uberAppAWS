@@ -7,7 +7,7 @@
 **Open the next session with:**
 1. Quiz: async order (`subscribe` vs the next line; wrong 3 times); `switchMap` vs `map` (the function returns an Observable); where `inject()` / `httpResource` may be created; what `httpResource` adds over `subscribe`; `linkedSignal` vs `computed`; pass a signal vs its value into a resource.
 
-**Next steps:** Phase 8. Loose ends: `RiderController` has the old `rateDriver/{rideId}/{rating}` endpoint uncommented and uncommitted (looks accidental, unused; asked, not answered); `cancelRide`'s status error message still says "does not own"; refresh cookie has no max age (dies when the browser closes); `getMyProfile()` in `RiderService` is unused; `startpolling` → `startPolling`; unused imports in `signup.ts`, `shell.ts`.
+**Next steps:** Phase 8. Loose ends: `cancelRide`'s status error message still says "does not own"; refresh cookie has no max age (dies when the browser closes); `getMyProfile()` in `RiderService` is unused; `startpolling` → `startPolling`; unused imports in `signup.ts`, `shell.ts`.
 
 **Polish pass (decided 2026-12-17): the TUTOR implements it**, not the learner. Explain each item as it is done (what changed, why, which Angular feature), in small steps the learner can follow and ask about. Covers: theming + brand font + reduced-motion rule, card component + theme service, UI/motion from Phases 3 and 5–9, status chip and ride timeline, Signal Forms comparison, the deferred tests. Do it after Phase 9. Pace estimate given: Phases 7–9 ~4–5 sessions (~Dec 21–22), polish ~3–5 more (~Dec 26–28).
 
