@@ -333,7 +333,7 @@ Needs the Phase 0 backend fixes and the driver account from Phase 0.
 
 **Concepts:** reusing components and services; derived UI state with `computed`; confirmation dialogs with `MatDialog`; custom attribute directives (`@Directive`, `host` listeners, `ElementRef`); `effect()` and when not to use it.
 
-- [ ] `driver/driver-service.ts`: `DriverService` with:
+- [x] `driver/driver-service.ts`: `DriverService` with:
   - `acceptRide(rideRequestId: number): Observable<RideDTO>`
   - `startRide(rideId: number, otp: string): Observable<RideDTO>`
   - `endRide(rideId: number): Observable<RideDTO>`
@@ -341,7 +341,7 @@ Needs the Phase 0 backend fixes and the driver account from Phase 0.
   - `rateRider(rideId: number, rating: number): Observable<RiderDTO>`
   - `getMyProfile(): Observable<DriverDTO>`
   - `getMyRides(pageOffset: number, pageSize: number): Observable<Page<RideDTO>>`
-- [ ] **Watch the parameter naming:** `startRide` and `endRide` take a **ride id**, not a ride request ID. Only `acceptRide` takes a ride request ID.
+- [x] **Watch the parameter naming:** `startRide` and `endRide` take a **ride id**, not a ride request ID. Only `acceptRide` takes a ride request ID.
 - [ ] `driver/driver-dashboard` component:
   - A profile card (rating, vehicle).
   - An availability card that is **read-only**: there's no toggle endpoint until Phase 10.

@@ -1,1 +1,30 @@
-<p>driver-home works!</p>
+@if (profile.hasValue()) {
+<p> {{profile.value().user.name}} · ★ {{ profile.value().rating }} · {{ profile.value().vehicleId }} · {{
+    profile.value().available ? 'Available' : 'Busy' }} </p>
+}
+
+@if (current(); as ride) {
+<p>Ride # {{ride.id}} : {{ride.rideStatus | rideStatus}} </p>
+@switch (ride.rideStatus) {
+@case ('CONFIRMED') {
+<input #otp placeholder="OTP from rider">
+<button mat-flat-button (click)="start(otp.value)">Start</button>
+<button mat-flat-button (click)="cancel(ride.id)">Cancel</button>
+}
+@case ('ONGOING') {
+
+<button mat-flat-button (click)="end(ride.id)">End Ride</button>
+}
+@case ('ENDED') {
+<mat-select placeholder="Rate" (selectionChange)="rating(ride.id,$event.value)">
+    @for (n of [1,2,3,4,5]; track n) {
+    <mat-option [value]="n"> {{n}} </mat-option>
+    }
+</mat-select>
+}
+}
+}
+@else {
+<input type="number" #reqId placeholder="Ride request id">
+<button mat-flat-button (click)="accept(+reqId.value)">Accept</button>
+}
