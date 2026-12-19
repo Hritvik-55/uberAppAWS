@@ -399,7 +399,36 @@ Needs the Phase 0 backend fixes and the driver account from Phase 0.
   - `POST /auth/logout` that clears the refresh cookie (`Max-Age=0`), called from `logout()`.
   - Leave `otp` out of the driver's `RideDTO`.
 - [ ] **More tests:** a component test for the login form's validation, and one for `roleGuard`.
-- [ ] **Production build:** `ng build`. Without the dev proxy, either have Spring serve `dist/` as static files under the same origin, or add a CORS config and an `environment` API base URL. Explain the trade-off before choosing.
+- [ ] **Production build:** moved to Phase 11 (Firebase Hosting rewrites keep one origin, so no CORS config is needed).
+
+## Phase 11: Deploy to Google Cloud (free tier)
+
+Added 2026-12-19 at the learner's request. Do it in its own session, after the app is finished. Free-tier limits change: check the current pricing pages before starting.
+
+**Target setup (chosen for $0 at portfolio traffic):**
+
+| Part | Service | Why |
+|---|---|---|
+| Angular | Firebase Hosting (Spark plan) | free static hosting with HTTPS |
+| Spring Boot | Cloud Run, scales to zero | free monthly allowance; no server to manage |
+| PostgreSQL + PostGIS | Neon or Supabase free tier | Cloud SQL has no free tier |
+| `/api/**` | Firebase Hosting rewrite to Cloud Run | one origin, like the dev proxy: no CORS, the HttpOnly cookie still works |
+
+**Concepts:** containers and a Dockerfile; build-time vs run-time configuration; environment variables and secrets; production Angular builds; same-origin vs cross-origin cookies over HTTPS; cold starts; budgets.
+
+- [ ] **Account safety first:** create the project, link billing, and set a **budget alert** (e.g. ₹100) before creating anything else.
+- [ ] **Database:** create a free Neon or Supabase Postgres, run `CREATE EXTENSION IF NOT EXISTS postgis;`, and point a local backend run at it once to let Hibernate create the tables. Check whether `data.sql` runs on startup and whether that is wanted in production.
+- [ ] **Backend config:** read every secret from environment variables (`DB_*`, `JWT_SECRET_KEY`, SMTP); nothing secret in `application*.properties` or git. Decide what `application-prod.properties` is for (it may hold the old AWS settings) and make a profile for this deployment.
+- [ ] **Cookie for HTTPS:** set `Secure`, `SameSite=Lax` and a `Max-Age` on the refresh cookie (pairs with the Phase 10 `/auth/logout` item).
+- [ ] **Containerise the backend:** a multi-stage Dockerfile (JDK 22 to build, JRE to run), with the JVM heap capped for a small container. Build and run it locally against the cloud database first.
+- [ ] **Cloud Run:** push the image to Artifact Registry, deploy with env vars from Secret Manager, minimum instances 0. Note the cold start on the first request after idle. Lock the service so only Firebase Hosting traffic is expected (or accept public, since Spring Security guards the API).
+- [ ] **Angular production build:** `ng build` (fix the Roboto font download that failed in Phase 3), then `firebase init hosting` with `dist/uber-angular/browser`, an SPA fallback to `index.html`, and a rewrite of `/api/**` to the Cloud Run service. The `/api` prefix must be stripped before Spring sees it, as the dev proxy's `pathRewrite` did: either add `server.servlet.context-path=/api` in the prod profile, or handle it in Spring.
+- [ ] **Smoke test on the live URL:** sign up, log in, reload (still logged in), silent refresh after 10 minutes, a full ride with two browsers, map picker, ratings.
+- [ ] **Write it down:** a short `docs/deploy.md` with the commands, the env vars (names only) and how to redeploy.
+
+**Done when:** the app works end to end on a public HTTPS URL, the budget alert is set, no secret is in git, and the bill shows $0.
+
+**Check your understanding:** Why does the Firebase rewrite remove the need for CORS? What would break for the refresh cookie if the frontend and API were on different domains? What does scaling to zero save, and what does it cost the user?
 
 ## Review Focus (likely failure modes; the tutor checks these in reviews)
 

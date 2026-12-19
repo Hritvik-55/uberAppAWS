@@ -4,7 +4,7 @@
 
 **Where we are:** Phases 0–8 done (functionality only). Rider: request-ride (polling), profile, my-rides. Driver: `driver/service/driver-service.ts`, `driver-home` (profile line, earnings `computed`, current ride as `linkedSignal` from the newest ride, accept → OTP boxes with `shared/directive/auto-advance` → start → end → rate, cancel through `shared/confirm-dialog` with `filter` + `switchMap`), `driver-rides`. Both history pages use `shared/component/rides-table` (`input.required` + outputs). Backend: `ratingGiven` on both sides' `getMyRides` (tutor-written on request). **Next: Phase 9** (Leaflet map picker).
 
-**Plan for 2026-12-19 (Saturday, learner wants to finish the app):** afternoon start. Order: short quiz → Phase 9 (learner writes it, tutor guides) → polish pass (tutor implements, explaining each change) → Phase 10 picks only if time is left (`/auth/logout` + cookie max age first). Keep the quiz short to leave time.
+**Plan for 2026-12-19 (Saturday, learner wants to finish the app):** afternoon start. Order: short quiz → Phase 9 (learner writes it, tutor guides) → polish pass (tutor implements, explaining each change) → Phase 10 picks only if time is left (`/auth/logout` + cookie max age first). Phase 11 (deploy to Google Cloud, free tier) added 2026-12-19: its own session after the app is finished. Keep the quiz short to leave time.
 
 **Open the next session with:**
 1. Quiz: async order (wrong 3 times; try the console.log A/B experiment); `switchMap` vs `map` (now used it in the dialog: when does the function return an Observable?); `httpResource` vs `HttpClient` (read vs act); `effect` vs `computed`/`linkedSignal`; directive vs component; why both UI and backend checks.
